@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zootopia — Học Sub Theo Audio & Highlight</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --gold: #fbbf24;
+      --gold-bg: rgba(251, 191, 36, 0.24);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 18px;
+      flex: 1;
+    }
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .speaker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .step-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .step-dot.playing {
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-bg);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+    }
+
+    .en-sentence {
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.5;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 12px 4px;
+    }
+    .hl-word {
+      background: var(--gold-bg);
+      color: #fde68a;
+      border-bottom: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin: 0 1px;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+      transition: all 0.2s ease;
+    }
+    .hl-clickable {
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.55);
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .hl-clickable:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-bottom-color: var(--accent);
+    }
+
+    .vi-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .vi-box.active-vi {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .vi-text {
+      font-size: 17px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .vi-text.hidden-vi {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+    }
+    .note-text {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .vocab-section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .vocab-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vocab-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .vocab-card:hover { border-color: var(--accent); }
+    .vocab-card.active-vocab {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      transform: translateX(4px);
+    }
+    .vocab-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .vocab-phrase {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fef08a;
+    }
+    .vocab-ipa {
+      font-family: "Consolas", "Segoe UI", monospace;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .vocab-vi {
+      font-size: 14px;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .spacer { flex: 1; }
+
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .playlist-item {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .playlist-item:hover { border-color: var(--border); }
+    .playlist-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .pl-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .pl-en {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .pl-vi {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .shortcut-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding-bottom: 14px;
+    }
+    kbd {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    /* Script Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🦊 Zootopia Sub Trainer</span>
+      <span class="badge">Chuẩn IPA Anh-Mỹ + Highlight</span>
+    </div>
+    <div class="header-controls">
+      <select id="lessonSelect" title="Chọn phần học"></select>
+      <select id="modeSelect" title="Chế độ học">
+        <option value="full">Học chi tiết (Chậm → Việt → Từng từ → Tự nhiên ×2)</option>
+        <option value="review">Ôn nhanh (Tự nhiên → Việt → Tự nhiên)</option>
+        <option value="listenOnly">Luyện tai thuần (Chỉ tiếng Anh ×2)</option>
+      </select>
+      <select id="rateSelect" title="Tốc độ phát">
+        <option value="0.85">0.85x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.15">1.15x</option>
+      </select>
+      <button id="toggleViBtn" title="Ẩn/hiện nghĩa tiếng Việt">Hiện nghĩa Việt</button>
+      <button id="scriptBtn" title="Xem toàn bộ script của phần này">📄 Script</button>
+      <button id="pipBtn" class="active-toggle" title="Mở cửa sổ nổi nhỏ luôn nằm trên cùng để vừa làm vừa xem">🪟 Mini PiP</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="meta-row">
+        <div class="speaker-pill">
+          <span id="speakerLabel">—</span>
+          <span>•</span>
+          <span id="timeLabel">00:00:00</span>
+        </div>
+        <div id="counterLabel">Câu 1 / 1</div>
+      </div>
+
+      <div class="step-banner">
+        <span id="stepDot" class="step-dot"></span>
+        <span id="stepLabel">Nhấn Phát (hoặc phím Space) để bắt đầu nghe</span>
+      </div>
+
+      <div id="enSentence" class="en-sentence"></div>
+
+      <div id="viBox" class="vi-box">
+        <div id="viText" class="vi-text"></div>
+        <div id="noteText" class="note-text"></div>
+      </div>
+
+      <div>
+        <div class="vocab-section-title">Từ vựng &amp; cụm cần nhớ (bấm vào từng thẻ để nghe lại phát âm chuẩn)</div>
+        <div id="vocabGrid" class="vocab-grid"></div>
+      </div>
+
+      <div id="chunksWrap" style="display:none;">
+        <div class="vocab-section-title">Ngắt cụm tự nhiên &amp; nối âm kiểu người bản xứ</div>
+        <div id="chunksGrid" class="vocab-grid"></div>
+      </div>
+
+      <div class="controls-bar">
+        <button id="prevBtn">⏮ Câu trước</button>
+        <button id="playBtn" class="primary">▶ Phát</button>
+        <button id="repeatBtn">🔁 Nghe lại câu</button>
+        <button id="nextBtn">⏭ Câu sau</button>
+        <span class="spacer"></span>
+        <button id="loopModeBtn">Chế độ lặp: Lặp cả bài 🔁</button>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="meta-row" style="margin-bottom:2px;">
+        <strong style="color:var(--text);">Danh sách câu</strong>
+        <span id="lessonSubtitle"></span>
+      </div>
+      <div id="playlist" class="playlist"></div>
+    </aside>
+  </main>
+
+  <div class="shortcut-hint">
+    Phím tắt: <kbd>Space</kbd> Phát/Dừng · <kbd>←</kbd> <kbd>→</kbd> Chuyển câu · <kbd>R</kbd> Nghe lại câu · <kbd>V</kbd> Ẩn/Hiện nghĩa Việt · <kbd>P</kbd> Mini PiP
+  </div>
+
+  <!-- Full Script Modal -->
+  <div id="scriptModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong id="scriptModalTitle">Script đầy đủ</strong>
+        <div style="display:flex;gap:8px;">
+          <button id="copyScriptBtn">📋 Copy toàn bộ</button>
+          <button id="closeScriptBtn">✕ Đóng</button>
+        </div>
+      </div>
+      <div id="scriptModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Load lessons -->
+  <script src="lessons/part_01.js"></script>
+  <script src="lessons/part_02.js"></script>
+  <script src="lessons/part_01_demo.js"></script>
+
+  <script>
+    (function () {
+      const lessons = window.ZOOTOPIA_LESSONS || [];
+      const audio = new Audio();
+
+      const els = {
+        lessonSelect: document.getElementById("lessonSelect"),
+        modeSelect: document.getElementById("modeSelect"),
+        rateSelect: document.getElementById("rateSelect"),
+        toggleViBtn: document.getElementById("toggleViBtn"),
+        scriptBtn: document.getElementById("scriptBtn"),
+        pipBtn: document.getElementById("pipBtn"),
+        speakerLabel: document.getElementById("speakerLabel"),
+        timeLabel: document.getElementById("timeLabel"),
+        counterLabel: document.getElementById("counterLabel"),
+        stepDot: document.getElementById("stepDot"),
+        stepLabel: document.getElementById("stepLabel"),
+        enSentence: document.getElementById("enSentence"),
+        viBox: document.getElementById("viBox"),
+        viText: document.getElementById("viText"),
+        noteText: document.getElementById("noteText"),
+        chunksWrap: document.getElementById("chunksWrap"),
+        chunksGrid: document.getElementById("chunksGrid"),
+        vocabGrid: document.getElementById("vocabGrid"),
+        prevBtn: document.getElementById("prevBtn"),
+        playBtn: document.getElementById("playBtn"),
+        repeatBtn: document.getElementById("repeatBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        loopModeBtn: document.getElementById("loopModeBtn"),
+        playlist: document.getElementById("playlist"),
+        lessonSubtitle: document.getElementById("lessonSubtitle"),
+        scriptModal: document.getElementById("scriptModal"),
+        scriptModalTitle: document.getElementById("scriptModalTitle"),
+        scriptModalBody: document.getElementById("scriptModalBody"),
+        copyScriptBtn: document.getElementById("copyScriptBtn"),
+        closeScriptBtn: document.getElementById("closeScriptBtn"),
+      };
+
+      const LOOP_MODES = [
+        { key: "once", label: "Chế độ lặp: Hết bài dừng" },
+        { key: "all", label: "Chế độ lặp: Lặp cả bài 🔁" },
+        { key: "one", label: "Chế độ lặp: Lặp 1 câu 🔂" },
+      ];
+
+      let state = {
+        lessonIdx: 0,
+        itemIdx: 0,
+        isPlaying: false,
+        activeHighlight: null,
+        activeChunkIdx: -1,
+        activeVocabIdx: -1,
+        activeViStep: false,
+        statusText: "Nhấn Phát (hoặc phím Space) để bắt đầu nghe",
+        showVi: true,
+        loopIdx: 1,
+        runToken: 0,
+        pipWin: null,
+      };
+
+      function currentLesson() {
+        return lessons[state.lessonIdx];
+      }
+      function currentItem() {
+        return currentLesson().items[state.itemIdx];
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function buildHighlightedSentenceHtml(item, interactive) {
+        const text = item.en;
+        const active = state.activeHighlight;
+
+        if (active) {
+          return escapeHtml(text).replace(
+            new RegExp(`(${escapeRegex(escapeHtml(active))})`, "gi"),
+            '<mark class="hl-word">$1</mark>'
+          );
+        }
+
+        if (!interactive) {
+          return escapeHtml(text);
+        }
+
+        let html = escapeHtml(text);
+        const sortedVocab = item.vocab
+          .map((v, idx) => ({ v, idx }))
+          .sort((a, b) => b.v.phrase.length - a.v.phrase.length);
+
+        const tokens = [];
+        sortedVocab.forEach(({ v, idx }) => {
+          const re = new RegExp(`\\b(${escapeRegex(escapeHtml(v.phrase))})\\b`, "gi");
+          html = html.replace(re, (m) => {
+            const tok = `__TOK_${tokens.length}__`;
+            tokens.push(`<span class="hl-clickable" data-vidx="${idx}" title="Bấm để nghe phát âm">${m}</span>`);
+            return tok;
+          });
+        });
+        tokens.forEach((markup, i) => {
+          html = html.replace(`__TOK_${i}__`, markup);
+        });
+        return html;
+      }
+
+      function buildPipSentenceHtml(item) {
+        let html = escapeHtml(item.en);
+        const active = state.activeHighlight ? state.activeHighlight.toLowerCase() : null;
+
+        // First attach tiny ruby IPA to vocab words
+        const sortedVocab = (item.vocab || [])
+          .slice()
+          .sort((a, b) => b.phrase.length - a.phrase.length);
+
+        const tokens = [];
+        sortedVocab.forEach((v) => {
+          const escapedPhrase = escapeRegex(escapeHtml(v.phrase));
+          const re = new RegExp(`\\b(${escapedPhrase})\\b`, "gi");
+          html = html.replace(re, (m) => {
+            const tok = `__PIP_TOK_${tokens.length}__`;
+            const isActive = active && v.phrase.toLowerCase() === active;
+            const cls = isActive ? "pip-ruby active" : "pip-ruby";
+            tokens.push(`<ruby class="${cls}">${m}<rt>${escapeHtml(v.ipa)}</rt></ruby>`);
+            return tok;
+          });
+        });
+
+        tokens.forEach((markup, i) => {
+          html = html.replace(`__PIP_TOK_${i}__`, markup);
+        });
+
+        // If a chunk (not matching a single vocab) is active, wrap that chunk phrase in highlight
+        if (state.activeChunkIdx >= 0 && active) {
+          const chunk = (item.chunks || [])[state.activeChunkIdx];
+          if (chunk) {
+            // Highlight words of the chunk cleanly even if ruby tags exist inside
+            const words = chunk.text.trim().split(/\s+/).map((w) => escapeRegex(escapeHtml(w)));
+            const pattern = words.join('(?:<[^>]+>|\\s|[.,!?;:\'"])+');
+            try {
+              const chunkRe = new RegExp(`(${pattern})`, "i");
+              html = html.replace(chunkRe, '<mark class="hl-chunk">$1</mark>');
+            } catch {}
+          }
+        }
+        return html;
+      }
+
+      function renderPipWindow() {
+        const win = state.pipWin;
+        if (!win || win.closed) {
+          state.pipWin = null;
+          return;
+        }
+        const doc = win.document;
+        const item = currentItem();
+        const lesson = currentLesson();
+        if (!item) return;
+
+        const counter = doc.getElementById("pipCounter");
+        const en = doc.getElementById("pipEn");
+        const playBtn = doc.getElementById("pipPlay");
+
+        if (counter) counter.textContent = `${state.itemIdx + 1}/${lesson.items.length}`;
+        if (en) en.innerHTML = buildPipSentenceHtml(item);
+        if (playBtn) playBtn.textContent = state.isPlaying ? "⏸" : "▶";
+      }
+
+      function renderCurrentItem() {
+        const lesson = currentLesson();
+        const item = currentItem();
+        if (!item) return;
+
+        els.speakerLabel.textContent = item.speaker;
+        els.timeLabel.textContent = item.time;
+        els.counterLabel.textContent = `Câu ${state.itemIdx + 1} / ${lesson.items.length}`;
+        els.lessonSubtitle.textContent = `${lesson.items.length} câu`;
+
+        els.enSentence.innerHTML = buildHighlightedSentenceHtml(item, true);
+        els.enSentence.querySelectorAll(".hl-clickable").forEach((span) => {
+          span.addEventListener("click", () => {
+            playSingleVocab(Number(span.dataset.vidx));
+          });
+        });
+
+        els.viText.textContent = item.vi;
+        els.viText.classList.toggle("hidden-vi", !state.showVi);
+        els.viBox.classList.toggle("active-vi", state.activeViStep);
+        els.noteText.textContent = item.note ? `💡 ${item.note}` : "";
+        els.noteText.style.display = item.note && state.showVi ? "block" : "none";
+
+        const chunks = item.chunks || [];
+        els.chunksWrap.style.display = chunks.length ? "block" : "none";
+        els.chunksGrid.innerHTML = "";
+        chunks.forEach((c, idx) => {
+          const div = document.createElement("div");
+          div.className = "vocab-card" + (state.activeChunkIdx === idx ? " active-vocab" : "");
+          div.innerHTML = `
+            <div class="vocab-left" style="flex-direction:column;gap:2px;">
+              <span class="vocab-phrase" style="color:#7dd3fc;">${escapeHtml(c.text)}</span>
+              ${c.linking ? `<span class="vocab-ipa" style="color:var(--muted);font-size:12px;">🔗 ${escapeHtml(c.linking)}</span>` : ""}
+            </div>
+            <div class="vocab-vi">${state.showVi ? escapeHtml(c.vi) : "••••"}</div>
+          `;
+          div.addEventListener("click", () => playSingleChunk(idx));
+          els.chunksGrid.appendChild(div);
+        });
+
+        els.vocabGrid.innerHTML = "";
+        item.vocab.forEach((v, idx) => {
+          const div = document.createElement("div");
+          div.className = "vocab-card" + (state.activeVocabIdx === idx ? " active-vocab" : "");
+          div.innerHTML = `
+            <div class="vocab-left">
+              <span class="vocab-phrase">${escapeHtml(v.phrase)}</span>
+              <span class="vocab-ipa">${escapeHtml(v.ipa)}</span>
+            </div>
+            <div class="vocab-vi">${state.showVi ? escapeHtml(v.viShort) : "••••"}</div>
+          `;
+          div.addEventListener("click", () => playSingleVocab(idx));
+          els.vocabGrid.appendChild(div);
+        });
+
+        Array.from(els.playlist.children).forEach((row, idx) => {
+          row.classList.toggle("current", idx === state.itemIdx);
+          if (idx === state.itemIdx) {
+            row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        });
+
+        renderPipWindow();
+      }
+
+      function renderPlaylist() {
+        const lesson = currentLesson();
+        els.playlist.innerHTML = "";
+        lesson.items.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "playlist-item" + (idx === state.itemIdx ? " current" : "");
+          div.innerHTML = `
+            <div class="pl-top">
+              <span>#${idx + 1} · ${escapeHtml(item.speaker)}</span>
+              <span>${escapeHtml(item.time)}</span>
+            </div>
+            <div class="pl-en">${escapeHtml(item.en)}</div>
+            <div class="pl-vi">${state.showVi ? escapeHtml(item.vi) : ""}</div>
+          `;
+          div.addEventListener("click", () => jumpToItem(idx, true));
+          els.playlist.appendChild(div);
+        });
+      }
+
+      function setStatus(playing, text) {
+        state.statusText = text;
+        els.stepDot.classList.toggle("playing", playing);
+        els.stepLabel.textContent = text;
+        els.playBtn.textContent = playing ? "⏸ Tạm dừng" : "▶ Phát";
+      }
+
+      function stopPlayback() {
+        state.runToken++;
+        state.isPlaying = false;
+        state.activeHighlight = null;
+        state.activeChunkIdx = -1;
+        state.activeVocabIdx = -1;
+        state.activeViStep = false;
+        audio.pause();
+        audio.currentTime = 0;
+        setStatus(false, "Đã tạm dừng — nhấn Phát hoặc Space để tiếp tục");
+        renderCurrentItem();
+      }
+
+      function waitMs(ms, token) {
+        return new Promise((resolve) => {
+          setTimeout(() => resolve(token === state.runToken), ms);
+        });
+      }
+
+      function playClip(src, token) {
+        return new Promise((resolve) => {
+          if (token !== state.runToken) return resolve(false);
+          audio.src = src;
+          audio.playbackRate = Number(els.rateSelect.value) || 1;
+          const cleanup = () => {
+            audio.onended = null;
+            audio.onerror = null;
+          };
+          audio.onended = () => { cleanup(); resolve(token === state.runToken); };
+          audio.onerror = () => { cleanup(); resolve(false); };
+          audio.play().catch(() => { cleanup(); resolve(false); });
+        });
+      }
+
+      async function playSingleChunk(cIdx) {
+        const token = ++state.runToken;
+        state.isPlaying = true;
+        const item = currentItem();
+        const c = (item.chunks || [])[cIdx];
+        if (!c) return;
+
+        state.activeHighlight = c.text;
+        state.activeChunkIdx = cIdx;
+        state.activeVocabIdx = -1;
+        state.activeViStep = false;
+        setStatus(true, `Cụm ngắt câu: "${c.text}"`);
+        renderCurrentItem();
+
+        if (!(await playClip(c.enClip, token))) return;
+        if (!(await waitMs(220, token))) return;
+        if (state.showVi) {
+          if (!(await playClip(c.viClip, token))) return;
+          if (!(await waitMs(200, token))) return;
+          if (!(await playClip(c.enClip, token))) return;
+        }
+        if (token === state.runToken) {
+          state.isPlaying = false;
+          state.activeHighlight = null;
+          state.activeChunkIdx = -1;
+          setStatus(false, `Đã xong cụm "${c.text}"`);
+          renderCurrentItem();
+        }
+      }
+
+      async function playSingleVocab(vIdx) {
+        const token = ++state.runToken;
+        state.isPlaying = true;
+        const item = currentItem();
+        const v = item.vocab[vIdx];
+        if (!v) return;
+
+        state.activeHighlight = v.phrase;
+        state.activeChunkIdx = -1;
+        state.activeVocabIdx = vIdx;
+        state.activeViStep = false;
+        setStatus(true, `Đang giải thích: "${v.phrase}" (${v.ipa})`);
+        renderCurrentItem();
+
+        if (!(await playClip(v.enClip, token))) return;
+        if (!(await waitMs(220, token))) return;
+        if (state.showVi) {
+          if (!(await playClip(v.viClip, token))) return;
+          if (!(await waitMs(200, token))) return;
+          if (!(await playClip(v.enClip, token))) return;
+        }
+        if (token === state.runToken) {
+          state.isPlaying = false;
+          state.activeHighlight = null;
+          state.activeVocabIdx = -1;
+          setStatus(false, `Đã xong từ "${v.phrase}"`);
+          renderCurrentItem();
+        }
+      }
+
+      function buildSteps(item, mode) {
+        const steps = [];
+        if (mode === "listenOnly") {
+          steps.push({ type: "norm", label: "Nghe tự nhiên (lần 1)", src: item.clips.norm, pause: 650 });
+          steps.push({ type: "norm", label: "Nghe tự nhiên (lần 2)", src: item.clips.norm, pause: 650 });
+          steps.push({ type: "norm", label: "Nghe tự nhiên (lần 3)", src: item.clips.norm, pause: 950 });
+          return steps;
+        }
+        if (mode === "review") {
+          steps.push({ type: "norm", label: "Nghe tự nhiên (1/2)", src: item.clips.norm, pause: 450 });
+          steps.push({ type: "norm", label: "Nghe tự nhiên (2/2)", src: item.clips.norm, pause: 450 });
+          steps.push({ type: "vi",   label: "Nghĩa tiếng Việt", src: item.clips.vi, pause: 450 });
+          steps.push({ type: "norm", label: "Nghe lại để nhớ (1/2)", src: item.clips.norm, pause: 600 });
+          steps.push({ type: "norm", label: "Nghe lại để nhớ (2/2)", src: item.clips.norm, pause: 950 });
+          return steps;
+        }
+        // full mode: slow30 -> slow15 -> vi -> vocab (EN -> VI -> EN) -> chunks (EN -> VI -> EN) -> slow30 -> slow15 -> norm x3
+        const slow30 = item.clips.slow30 || item.clips.slow;
+        const slow15 = item.clips.slow;
+        steps.push({ type: "slow", label: "Bước 1 · Nghe siêu chậm (-30%)", src: slow30, pause: 450 });
+        steps.push({ type: "slow", label: "Bước 1 · Nghe chậm vừa (-15%)", src: slow15, pause: 450 });
+        steps.push({ type: "vi",   label: "Bước 2 · Nghĩa cả câu", src: item.clips.vi, pause: 450 });
+
+        item.vocab.forEach((v, idx) => {
+          steps.push({
+            type: "vocab_en",
+            vocabIdx: idx,
+            phrase: v.phrase,
+            label: `Bước 3 · Từ vựng: "${v.phrase}" ${v.ipa}`,
+            src: v.enClip,
+            pause: 200,
+          });
+          steps.push({
+            type: "vocab_vi",
+            vocabIdx: idx,
+            phrase: v.phrase,
+            label: `Bước 3 · "${v.phrase}" — ${v.viShort}`,
+            src: v.viClip,
+            pause: 200,
+          });
+          steps.push({
+            type: "vocab_en",
+            vocabIdx: idx,
+            phrase: v.phrase,
+            label: `Bước 3 · Nhắc lại từ: "${v.phrase}"`,
+            src: v.enClip,
+            pause: 350,
+          });
+        });
+
+        (item.chunks || []).forEach((c, idx) => {
+          steps.push({
+            type: "chunk_en",
+            chunkIdx: idx,
+            phrase: c.text,
+            label: `Bước 4 · Ngắt cụm: "${c.text}"`,
+            src: c.enClip,
+            pause: 180,
+          });
+          steps.push({
+            type: "chunk_vi",
+            chunkIdx: idx,
+            phrase: c.text,
+            label: `Bước 4 · "${c.text}" — ${c.vi}`,
+            src: c.viClip,
+            pause: 180,
+          });
+          steps.push({
+            type: "chunk_en",
+            chunkIdx: idx,
+            phrase: c.text,
+            label: `Bước 4 · Nhắc lại cụm: "${c.text}"`,
+            src: c.enClip,
+            pause: 320,
+          });
+        });
+
+        steps.push({ type: "slow", label: "Bước 5 · Nghe lại siêu chậm (-30%)", src: slow30, pause: 500 });
+        steps.push({ type: "slow", label: "Bước 5 · Nghe lại chậm vừa (-15%)", src: slow15, pause: 550 });
+        steps.push({ type: "norm", label: "Bước 5 · Nghe tự nhiên (1/3)", src: item.clips.norm, pause: 600 });
+        steps.push({ type: "norm", label: "Bước 5 · Nghe tự nhiên (2/3 — nhẩm theo)", src: item.clips.norm, pause: 700 });
+        steps.push({ type: "norm", label: "Bước 5 · Nghe tự nhiên (3/3 — thuộc câu)", src: item.clips.norm, pause: 1050 });
+        return steps;
+      }
+
+      async function playSequenceFromCurrent() {
+        const token = ++state.runToken;
+        state.isPlaying = true;
+
+        while (token === state.runToken) {
+          const lesson = currentLesson();
+          const item = currentItem();
+          const steps = buildSteps(item, els.modeSelect.value);
+
+          for (const step of steps) {
+            if (token !== state.runToken) return;
+            state.activeHighlight = step.phrase || null;
+            state.activeChunkIdx = typeof step.chunkIdx === "number" ? step.chunkIdx : -1;
+            state.activeVocabIdx = typeof step.vocabIdx === "number" ? step.vocabIdx : -1;
+            state.activeViStep = step.type === "vi";
+            setStatus(true, step.label);
+            renderCurrentItem();
+
+            if (!(await playClip(step.src, token))) return;
+            if (!(await waitMs(step.pause, token))) return;
+          }
+
+          state.activeHighlight = null;
+          state.activeChunkIdx = -1;
+          state.activeVocabIdx = -1;
+          state.activeViStep = false;
+
+          const loopKey = LOOP_MODES[state.loopIdx].key;
+          if (loopKey === "one") continue;
+          if (state.itemIdx < lesson.items.length - 1) {
+            state.itemIdx++;
+            renderCurrentItem();
+          } else if (loopKey === "all") {
+            state.itemIdx = 0;
+            renderCurrentItem();
+          } else {
+            state.isPlaying = false;
+            setStatus(false, "Đã hoàn thành hết bài! Bấm Phát để nghe lại.");
+            renderCurrentItem();
+            return;
+          }
+        }
+      }
+
+      function jumpToItem(idx, autoPlay) {
+        const lesson = currentLesson();
+        state.itemIdx = Math.max(0, Math.min(lesson.items.length - 1, idx));
+        state.activeHighlight = null;
+        state.activeVocabIdx = -1;
+        state.activeViStep = false;
+        renderCurrentItem();
+        if (autoPlay) playSequenceFromCurrent();
+        else stopPlayback();
+      }
+
+      async function openMiniPip() {
+        if (state.pipWin && !state.pipWin.closed) {
+          state.pipWin.close();
+          state.pipWin = null;
+          return;
+        }
+
+        let pipWin = null;
+        if ("documentPictureInPicture" in window) {
+          try {
+            pipWin = await window.documentPictureInPicture.requestWindow({
+              width: 340,
+              height: 105,
+            });
+          } catch (err) {
+            pipWin = null;
+          }
+        }
+
+        if (!pipWin) {
+          pipWin = window.open("", "ZootopiaMiniPip", "width=340,height=105,resizable=yes");
+          if (!pipWin) {
+            alert("Trình duyệt đang chặn cửa sổ bật lên. Để dùng Mini PiP luôn nổi trên cùng, hãy chạy file start_player.bat rồi mở qua http://127.0.0.1:8765/player.html nhé!");
+            return;
+          }
+        }
+
+        state.pipWin = pipWin;
+        pipWin.document.open();
+        pipWin.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Zootopia PiP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 8px 11px;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      height: 100vh;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pip-en {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.95;
+      overflow-y: auto;
+      max-height: 100%;
+    }
+    ruby.pip-ruby {
+      ruby-position: over;
+      border-radius: 4px;
+      padding: 0 2px;
+      transition: all 0.15s ease;
+    }
+    ruby.pip-ruby rt {
+      font-size: 9px;
+      font-weight: 400;
+      font-family: Consolas, "Segoe UI", monospace;
+      color: #64748b;
+      letter-spacing: 0;
+    }
+    ruby.pip-ruby.active {
+      background: rgba(251, 191, 36, 0.26);
+      color: #fde68a;
+      border-bottom: 2px solid #fbbf24;
+      padding: 1px 4px;
+    }
+    ruby.pip-ruby.active rt {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    mark.hl-chunk {
+      background: rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
+      border-bottom: 2px solid #38bdf8;
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+    .bar {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #1e293b;
+      cursor: default;
+    }
+    body.show-bar .bar {
+      display: flex;
+    }
+    .counter {
+      font-size: 10px;
+      color: #64748b;
+      margin-left: auto;
+    }
+    button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10px;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    button:hover { border-color: #38bdf8; color: #fff; }
+    button.play { background: #38bdf8; color: #082f49; border-color: #38bdf8; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="pipEn" class="pip-en" title="Click để hiện/ẩn thanh nút"></div>
+  <div class="bar" id="pipBar">
+    <button id="pipPrev" title="Câu trước">⏮</button>
+    <button id="pipPlay" class="play" title="Phát / Dừng">▶</button>
+    <button id="pipRep" title="Nghe lại câu">🔁</button>
+    <button id="pipNext" title="Câu sau">⏭</button>
+    <span id="pipCounter" class="counter"></span>
+  </div>
+</body>
+</html>`);
+        pipWin.document.close();
+
+        const d = pipWin.document;
+        d.body.addEventListener("click", (e) => {
+          if (e.target.closest("#pipBar")) return;
+          d.body.classList.toggle("show-bar");
+        });
+        d.getElementById("pipPrev").onclick = () => jumpToItem(state.itemIdx - 1, state.isPlaying);
+        d.getElementById("pipNext").onclick = () => jumpToItem(state.itemIdx + 1, state.isPlaying);
+        d.getElementById("pipRep").onclick = () => playSequenceFromCurrent();
+        d.getElementById("pipPlay").onclick = () => {
+          if (state.isPlaying) stopPlayback();
+          else playSequenceFromCurrent();
+        };
+        pipWin.addEventListener("pagehide", () => {
+          state.pipWin = null;
+        });
+
+        renderPipWindow();
+      }
+
+      function buildFullScriptText(lesson) {
+        const lines = [];
+        lines.push(`${lesson.title} (Mức ${lesson.level})`);
+        lines.push("=".repeat(55));
+        lines.push("");
+        lesson.items.forEach((item, idx) => {
+          lines.push(`${idx + 1}. [${item.time}] ${item.speaker}`);
+          lines.push(`   EN: ${item.en}`);
+          lines.push(`   VI: ${item.vi}`);
+          if (item.note) lines.push(`   Ghi chú: ${item.note}`);
+          if (item.chunks && item.chunks.length) {
+            lines.push(`   Ngắt cụm & nối âm:`);
+            item.chunks.forEach((c) => {
+              lines.push(`     • {${c.text}} -> ${c.vi}${c.linking ? " (" + c.linking + ")" : ""}`);
+            });
+          }
+          if (item.vocab && item.vocab.length) {
+            lines.push(`   Từ vựng:`);
+            item.vocab.forEach((v) => {
+              lines.push(`     - ${v.phrase} ${v.ipa}: ${v.viShort}`);
+            });
+          }
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+
+      function updateViUI() {
+        els.toggleViBtn.textContent = state.showVi ? "Đang hiện nghĩa Việt" : "Đang ẩn nghĩa Việt";
+        els.toggleViBtn.classList.toggle("active-toggle", state.showVi);
+        renderCurrentItem();
+        renderPlaylist();
+      }
+
+      function updateLoopUI() {
+        const m = LOOP_MODES[state.loopIdx];
+        els.loopModeBtn.textContent = m.label;
+        els.loopModeBtn.classList.toggle("active-toggle", m.key !== "once");
+      }
+
+      function init() {
+        if (!lessons.length) {
+          els.enSentence.textContent = "Chưa tìm thấy dữ liệu bài học.";
+          return;
+        }
+        lessons.forEach((l, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = l.title;
+          els.lessonSelect.appendChild(opt);
+        });
+
+        els.lessonSelect.addEventListener("change", () => {
+          state.lessonIdx = Number(els.lessonSelect.value);
+          state.itemIdx = 0;
+          stopPlayback();
+          renderPlaylist();
+          renderCurrentItem();
+        });
+
+        els.playBtn.addEventListener("click", () => {
+          if (state.isPlaying) stopPlayback();
+          else playSequenceFromCurrent();
+        });
+
+        els.repeatBtn.addEventListener("click", () => playSequenceFromCurrent());
+        els.prevBtn.addEventListener("click", () => jumpToItem(state.itemIdx - 1, state.isPlaying));
+        els.nextBtn.addEventListener("click", () => jumpToItem(state.itemIdx + 1, state.isPlaying));
+
+        els.loopModeBtn.addEventListener("click", () => {
+          state.loopIdx = (state.loopIdx + 1) % LOOP_MODES.length;
+          updateLoopUI();
+        });
+
+        els.toggleViBtn.addEventListener("click", () => {
+          state.showVi = !state.showVi;
+          updateViUI();
+        });
+        els.viText.addEventListener("click", () => {
+          if (!state.showVi) {
+            state.showVi = true;
+            updateViUI();
+          }
+        });
+
+        els.rateSelect.addEventListener("change", () => {
+          audio.playbackRate = Number(els.rateSelect.value) || 1;
+        });
+
+        els.modeSelect.addEventListener("change", () => {
+          if (state.isPlaying) playSequenceFromCurrent();
+        });
+
+        els.pipBtn.addEventListener("click", openMiniPip);
+
+        els.scriptBtn.addEventListener("click", () => {
+          const lesson = currentLesson();
+          els.scriptModalTitle.textContent = `Script đầy đủ — ${lesson.title}`;
+          els.scriptModalBody.textContent = buildFullScriptText(lesson);
+          els.scriptModal.classList.add("open");
+        });
+        els.closeScriptBtn.addEventListener("click", () => {
+          els.scriptModal.classList.remove("open");
+        });
+        els.scriptModal.addEventListener("click", (e) => {
+          if (e.target === els.scriptModal) els.scriptModal.classList.remove("open");
+        });
+        els.copyScriptBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(els.scriptModalBody.textContent);
+            els.copyScriptBtn.textContent = "✓ Đã copy!";
+            setTimeout(() => (els.copyScriptBtn.textContent = "📋 Copy toàn bộ"), 1500);
+          } catch {}
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+          if (e.code === "Space") {
+            e.preventDefault();
+            if (state.isPlaying) stopPlayback();
+            else playSequenceFromCurrent();
+          } else if (e.code === "ArrowLeft") {
+            e.preventDefault();
+            jumpToItem(state.itemIdx - 1, state.isPlaying);
+          } else if (e.code === "ArrowRight") {
+            e.preventDefault();
+            jumpToItem(state.itemIdx + 1, state.isPlaying);
+          } else if (e.key.toLowerCase() === "r") {
+            e.preventDefault();
+            playSequenceFromCurrent();
+          } else if (e.key.toLowerCase() === "v") {
+            e.preventDefault();
+            state.showVi = !state.showVi;
+            updateViUI();
+          } else if (e.key.toLowerCase() === "p") {
+            e.preventDefault();
+            openMiniPip();
+          }
+        });
+
+        updateViUI();
+        updateLoopUI();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
