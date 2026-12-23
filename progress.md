@@ -7,7 +7,7 @@ Tổng cộng: **28 phần** (mỗi phần ~3–4 phút, đã lọc bỏ dòng c
 | Phần 01 | `00:01:00 - 00:05:01` | 89 (45 câu ghép) | ✅ Đã xuất ([Script](lessons/part_01_script.md) · [MP3](audio/part_01_full.mp3)) | [part_01.txt](parts/part_01.txt) |
 | Phần 02 | `00:05:05 - 00:08:10` | 62 (24 câu ghép) | ✅ Đã xuất ([Script](lessons/part_02_script.md) · [MP3](audio/part_02_full.mp3)) | [part_02.txt](parts/part_02.txt) |
 | Phần 03 | `00:08:13 - 00:11:47` | 82 (22 câu ghép) | ✅ Đã xuất ([Script](lessons/part_03_script.md) · [MP3](audio/part_03_full.mp3)) | [part_03.txt](parts/part_03.txt) |
-| Phần 04 | `00:11:49 - 00:15:23` | 73 | ⬜ Chưa học | [part_04.txt](parts/part_04.txt) |
+| Phần 04 | `00:11:49 - 00:15:23` | 73 (20 câu ghép) | ✅ Đã xuất ([Script](lessons/part_04_script.md) · [MP3](audio/part_04_full.mp3)) | [part_04.txt](parts/part_04.txt) |
 | Phần 05 | `00:15:25 - 00:18:52` | 46 | ⬜ Chưa học | [part_05.txt](parts/part_05.txt) |
 | Phần 06 | `00:18:56 - 00:22:02` | 76 | ⬜ Chưa học | [part_06.txt](parts/part_06.txt) |
 | Phần 07 | `00:22:49 - 00:25:59` | 73 | ⬜ Chưa học | [part_07.txt](parts/part_07.txt) |
