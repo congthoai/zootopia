@@ -3,547 +3,772 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Zootopia — Học Sub Theo Audio & Highlight</title>
+  <title>Zootopia — Sub Trainer</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #263349;
-      --border: #334155;
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --surface-3: #243354;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
       --text: #f1f5f9;
-      --muted: #94a3b8;
+      --text-dim: #94a3b8;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-soft: rgba(56, 189, 248, 0.15);
       --gold: #fbbf24;
-      --gold-bg: rgba(251, 191, 36, 0.24);
+      --gold-soft: rgba(251, 191, 36, 0.22);
       --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.16);
+      --green-soft: rgba(52, 211, 153, 0.16);
+      --radius: 14px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { touch-action: manipulation; }
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      touch-action: manipulation;
+    }
+
+    /* App Shell: 100dvh, zero page-level scroll fighting */
+    .app {
       display: flex;
       flex-direction: column;
+      height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
     }
 
-    header {
-      background: rgba(15, 23, 42, 0.92);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      backdrop-filter: blur(8px);
-    }
-
-    .brand {
+    /* Top Bar */
+    .topbar {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 16px;
-    }
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
+      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      background: rgba(11, 17, 32, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 20;
     }
-
-    select, button {
-      background: var(--panel);
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lesson-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 10px;
       font-size: 13px;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
-    button:hover, select:hover { border-color: var(--accent); }
-    button.primary {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    button.primary:hover { filter: brightness(1.08); }
-    button.active-toggle {
+    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
       font-weight: 600;
     }
 
-    main {
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px;
+    /* Workspace: 2 columns on desktop, 1 column on mobile */
+    .workspace {
+      flex: 1;
+      min-height: 0;
       display: grid;
       grid-template-columns: 1.45fr 0.95fr;
-      gap: 18px;
-      flex: 1;
-    }
-    @media (max-width: 880px) {
-      main { grid-template-columns: 1fr; }
+      gap: 14px;
+      padding: 12px 14px;
+      overflow: hidden;
     }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+    /* Left Column: Pinned Stage + Scrollable Details */
+    .main-col {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      min-height: 0;
+      gap: 10px;
+      overflow: hidden;
     }
 
-    .meta-row {
+    /* Pinned Stage (NEVER scrolls out of view!) */
+    .stage {
+      flex-shrink: 0;
+      background: linear-gradient(160deg, var(--surface) 0%, #16223a 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .stage-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 8px;
-      font-size: 13px;
-      color: var(--muted);
+      font-size: 12px;
+      color: var(--text-dim);
     }
-    .speaker-pill {
+    .speaker-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-weight: 600;
-      color: var(--accent);
       background: var(--accent-soft);
-      padding: 4px 10px;
+      color: var(--accent);
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-weight: 600;
+      font-size: 11px;
     }
-
-    .step-banner {
-      display: flex;
+    .status-inline {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      justify-content: flex-end;
     }
-    .step-dot {
-      width: 10px;
-      height: 10px;
+    .dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--muted);
+      background: var(--text-dim);
       flex-shrink: 0;
     }
-    .step-dot.playing {
+    .dot.playing {
       background: var(--green);
-      box-shadow: 0 0 0 4px var(--green-bg);
+      box-shadow: 0 0 0 4px var(--green-soft);
       animation: pulse 1.2s infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.2); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 0.7; }
     }
 
+    /* Main English Sentence (Always Visible) */
     .en-sentence {
-      font-size: clamp(22px, 3vw, 30px);
-      line-height: 1.5;
+      font-size: clamp(19px, 2.4vw, 26px);
+      line-height: 1.75;
       font-weight: 600;
       letter-spacing: 0.01em;
-      padding: 12px 4px;
+      max-height: 28vh;
+      overflow-y: auto;
+      padding: 2px 0;
     }
-    .hl-word {
-      background: var(--gold-bg);
-      color: #fde68a;
-      border-bottom: 3px solid var(--gold);
-      border-radius: 6px;
-      padding: 2px 6px;
-      margin: 0 1px;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
-      transition: all 0.2s ease;
-    }
-    .hl-clickable {
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.55);
-      cursor: pointer;
-      border-radius: 4px;
+    ruby.word-ruby {
+      ruby-position: over;
+      border-radius: 5px;
       padding: 0 2px;
+      cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .hl-clickable:hover {
+    ruby.word-ruby:hover {
       background: rgba(56, 189, 248, 0.14);
-      border-bottom-color: var(--accent);
+    }
+    ruby.word-ruby rt {
+      font-size: 10px;
+      font-weight: 400;
+      font-family: "SF Mono", Consolas, monospace;
+      color: #7dd3fc;
+      opacity: 0.75;
+    }
+    .hide-ipa ruby.word-ruby rt {
+      display: none;
+    }
+    ruby.word-ruby.active,
+    mark.hl-word {
+      background: var(--gold-soft);
+      color: #fef08a;
+      border-bottom: 2px solid var(--gold);
+      border-radius: 5px;
+      padding: 1px 5px;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+    }
+    ruby.word-ruby.active rt {
+      color: #fde68a;
+      opacity: 1;
+      font-weight: 700;
+    }
+    mark.hl-chunk {
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      border-bottom: 2px solid var(--accent);
+      border-radius: 5px;
+      padding: 1px 4px;
     }
 
-    .vi-box {
-      padding: 12px 14px;
+    /* Spotlight Bar: Shows meaning of active word/chunk OR full Vietnamese right under enSentence */
+    .spotlight {
+      padding: 9px 12px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(11, 17, 32, 0.6);
       border: 1px solid var(--border);
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
-    .vi-box.active-vi {
-      border-color: var(--green);
-      background: var(--green-bg);
+    .spotlight.mode-vocab {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.1);
     }
-    .vi-text {
-      font-size: 17px;
-      line-height: 1.5;
+    .spotlight.mode-chunk {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .spotlight.mode-vi {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.12);
+    }
+    .spot-main {
+      font-size: 14px;
+      line-height: 1.45;
       color: #e2e8f0;
     }
-    .vi-text.hidden-vi {
+    .spot-main.blurred {
       filter: blur(6px);
       user-select: none;
       cursor: pointer;
     }
-    .note-text {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--muted);
+    .spot-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+    .spot-ipa {
+      font-family: "SF Mono", Consolas, monospace;
+      color: var(--accent);
+      font-size: 12px;
+      margin: 0 5px;
     }
 
-    .vocab-section-title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
+    /* Mobile Tabs (hidden on desktop) */
+    .mobile-tabs {
+      display: none;
+      flex-shrink: 0;
+      gap: 6px;
     }
-    .vocab-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .vocab-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--panel-2);
+    .tab-btn {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text-dim);
       border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .vocab-card:hover { border-color: var(--accent); }
-    .vocab-card.active-vocab {
-      border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.12);
-      transform: translateX(4px);
-    }
-    .vocab-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .vocab-phrase {
-      font-weight: 700;
-      font-size: 15px;
-      color: #fef08a;
-    }
-    .vocab-ipa {
-      font-family: "Consolas", "Segoe UI", monospace;
+      border-radius: 9px;
+      padding: 7px 10px;
       font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
       color: var(--accent);
     }
-    .vocab-vi {
-      font-size: 14px;
-      color: var(--text);
-      text-align: right;
-    }
 
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .spacer { flex: 1; }
-
-    .playlist {
+    /* Lower Scrollable Breakdown Card */
+    .details-pane {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 70vh;
-      overflow-y: auto;
-      padding-right: 4px;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
     }
-    .playlist-item {
-      padding: 11px 13px;
+
+    .sec-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    /* Compact Flex-Wrap Vocab Pills (fits multiple per row!) */
+    .vocab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .vocab-pill {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 11px;
       border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid transparent;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      max-width: 100%;
+    }
+    .vocab-pill:hover { border-color: var(--accent); }
+    .vocab-pill.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
+    }
+    .vp-top {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .vp-word {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fef08a;
+    }
+    .vp-ipa {
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 11px;
+      color: var(--accent);
+    }
+    .vp-vi {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Compact Chunks List */
+    .chunks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chunk-row {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .playlist-item:hover { border-color: var(--border); }
-    .playlist-item.current {
+    .chunk-row:hover { border-color: var(--accent); }
+    .chunk-row.active {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
-    .pl-top {
+    .ch-top {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .pl-en {
-      font-size: 14px;
+    .ch-en {
       font-weight: 600;
-      line-height: 1.4;
+      font-size: 14px;
+      color: #bae6fd;
     }
-    .pl-vi {
+    .ch-vi {
       font-size: 12px;
-      color: var(--muted);
+      color: #cbd5e1;
+    }
+    .ch-link {
+      font-size: 11px;
+      color: var(--text-dim);
       margin-top: 3px;
     }
 
-    .shortcut-hint {
+    .note-box {
       font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      padding-bottom: 14px;
-    }
-    kbd {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 11px;
-      color: var(--text);
+      color: var(--text-dim);
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(11, 17, 32, 0.45);
+      border: 1px dashed var(--border-strong);
+      line-height: 1.45;
     }
 
-    /* Script Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 820px;
-      width: 100%;
-      max-height: 85vh;
+    /* Right Column: Playlist */
+    .playlist-col {
       display: flex;
       flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       overflow: hidden;
     }
-    .modal-header {
-      padding: 14px 18px;
+    .pl-header {
+      flex-shrink: 0;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      font-size: 13px;
     }
-    .modal-body {
-      padding: 18px;
+    .playlist {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      white-space: pre-wrap;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      font-size: 14px;
-      line-height: 1.65;
-      color: #e2e8f0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pl-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pl-item:hover { border-color: var(--border-strong); }
+    .pl-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .pl-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+    .pl-en { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .pl-vi { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+
+    /* Bottom Dock (Always pinned at bottom) */
+    .dock {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+      background: rgba(11, 17, 32, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .dock-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .dock-btn:hover { border-color: var(--accent); }
+    .dock-btn.play {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      padding: 0 20px;
+      font-weight: 700;
+    }
+    .dock-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .dock-spacer { flex: 1; }
+    .kbd-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-right: 6px;
+    }
+    kbd {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      color: var(--text);
     }
 
-    /* Mobile & iPhone 13 mini (375px) optimization */
-    @media (max-width: 640px) {
-      header {
-        position: static;
-        padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    /* Modals / Settings Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.settings-box {
+      max-width: 420px;
+    }
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .script-pre {
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .setting-row label {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .setting-row select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 15px;
+    }
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Mobile & iPhone 13 mini (375x812) */
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 8px 10px;
         gap: 8px;
       }
-      .brand {
-        width: 100%;
-        justify-content: space-between;
-        font-size: 15px;
-      }
-      .badge { display: none; }
+      .brand-txt { display: none; }
       #pipBtn { display: none; }
-      .header-controls {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 6px;
-      }
-      #lessonSelect { grid-column: 1 / -1; }
-      #modeSelect { grid-column: 1 / 2; min-width: 0; }
-      #rateSelect { grid-column: 2 / 3; }
-      #toggleViBtn, #scriptBtn {
-        padding: 8px 10px;
-        font-size: 13px;
-      }
-      select {
-        font-size: 16px; /* Prevent iOS Safari auto-zoom on tap */
-        padding: 7px 10px;
-      }
-      main {
-        padding: 10px 10px calc(86px + env(safe-area-inset-bottom));
-        gap: 12px;
-      }
-      .card {
-        padding: 14px;
-        border-radius: 12px;
-        gap: 12px;
+      .lesson-select { font-size: 16px; padding: 6px 8px; }
+      .stage {
+        padding: 11px 12px;
+        gap: 8px;
       }
       .en-sentence {
-        font-size: 20px;
-        line-height: 1.45;
-        padding: 6px 2px;
+        font-size: 18.5px;
+        line-height: 1.8;
+        max-height: 24dvh;
       }
-      .vi-text { font-size: 15px; }
-      .vocab-card {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-        padding: 10px 12px;
-        min-height: 44px;
-      }
-      .vocab-vi { text-align: left; font-size: 13px; color: #cbd5e1; }
-      .controls-bar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 30;
-        background: rgba(15, 23, 42, 0.96);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-top: 1px solid var(--border);
+      .spotlight { padding: 7px 10px; }
+      .spot-main { font-size: 13.5px; }
+      .mobile-tabs { display: flex; }
+
+      /* Switch lower pane between Details and Playlist via mobile tabs */
+      .playlist-col { display: none; }
+      .workspace.tab-list .details-pane { display: none; }
+      .workspace.tab-list .playlist-col { display: flex; flex: 1; min-height: 0; }
+
+      .details-pane { padding: 10px 11px; gap: 11px; }
+      .vocab-pill { padding: 6px 9px; }
+      .vp-word { font-size: 13.5px; }
+
+      .dock {
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
         gap: 6px;
-        justify-content: space-between;
       }
-      .controls-bar button {
-        min-height: 42px;
-        padding: 6px 10px;
+      .dock-btn {
+        height: 42px;
+        padding: 0 11px;
         font-size: 13px;
       }
-      .controls-bar .spacer { display: none; }
-      #playBtn { flex: 1.3; }
-      #loopModeBtn {
-        font-size: 11px;
-        padding: 6px 8px;
+      .dock-btn.play {
+        flex: 1;
+        padding: 0 14px;
       }
-      .playlist { max-height: 46vh; }
-      .shortcut-hint { display: none; }
-      .btn-txt { display: none; }
-      .modal-backdrop { padding: 10px; }
-      .modal-box { max-height: 88vh; }
+      .dock-spacer, .kbd-hint, .btn-txt { display: none; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span>🦊 Zootopia Sub Trainer</span>
-      <span class="badge">Chuẩn IPA Anh-Mỹ + Highlight</span>
-    </div>
-    <div class="header-controls">
-      <select id="lessonSelect" title="Chọn phần học"></select>
-      <select id="modeSelect" title="Chế độ học">
-        <option value="full">Học chi tiết (-30% → -15% → Việt → Từ → Cụm → ×3)</option>
-        <option value="review">Ôn nhanh (Tự nhiên ×2 → Việt → ×2)</option>
-        <option value="listenOnly">Luyện tai thuần (Chỉ tiếng Anh ×3)</option>
-      </select>
-      <select id="rateSelect" title="Tốc độ phát">
-        <option value="0.85">0.85x</option>
-        <option value="1" selected>1.0x</option>
-        <option value="1.15">1.15x</option>
-      </select>
-      <button id="toggleViBtn" title="Ẩn/hiện nghĩa tiếng Việt">Hiện nghĩa Việt</button>
-      <button id="scriptBtn" title="Xem toàn bộ script của phần này">📄 Script</button>
-      <button id="pipBtn" class="active-toggle" title="Mở cửa sổ nổi nhỏ luôn nằm trên cùng để vừa làm vừa xem">🪟 Mini PiP</button>
-    </div>
-  </header>
+  <div class="app">
+    <!-- Compact Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span>🦊</span>
+        <span class="brand-txt">Zootopia</span>
+      </div>
+      <select id="lessonSelect" class="lesson-select" title="Chọn phần học"></select>
+      <button id="settingsBtn" class="icon-btn" title="Cài đặt chế độ & tốc độ">⚙️</button>
+      <button id="scriptBtn" class="icon-btn" title="Xem toàn bộ Script">📄</button>
+      <button id="pipBtn" class="icon-btn active" title="Cửa sổ nổi Mini PiP (P)">🪟 PiP</button>
+    </header>
 
-  <main>
-    <section class="card">
-      <div class="meta-row">
-        <div class="speaker-pill">
-          <span id="speakerLabel">—</span>
-          <span>•</span>
-          <span id="timeLabel">00:00:00</span>
+    <!-- Main Workspace -->
+    <div id="workspace" class="workspace">
+      <div class="main-col">
+        <!-- ALWAYS-VISIBLE PINNED STAGE -->
+        <section class="stage">
+          <div class="stage-meta">
+            <span class="speaker-chip">
+              <span id="speakerLabel">—</span>
+              <span>·</span>
+              <span id="timeLabel">00:00:00</span>
+            </span>
+            <span class="status-inline">
+              <span id="stepDot" class="dot"></span>
+              <span id="stepLabel">Nhấn Phát để bắt đầu</span>
+            </span>
+            <span id="counterLabel" style="font-weight:600;color:var(--text);">1/1</span>
+          </div>
+
+          <!-- Fixed English Sentence with live Highlight + optional tiny IPA -->
+          <div id="enSentence" class="en-sentence"></div>
+
+          <!-- 1-box Active Spotlight: shows exact active vocab/chunk OR full Vietnamese -->
+          <div id="spotlight" class="spotlight">
+            <div id="spotMain" class="spot-main"></div>
+            <div id="spotSub" class="spot-sub"></div>
+          </div>
+        </section>
+
+        <!-- Mobile Tab Switcher -->
+        <div class="mobile-tabs">
+          <button id="tabDetailsBtn" class="tab-btn active">✨ Từ &amp; Cụm</button>
+          <button id="tabListBtn" class="tab-btn">📋 Danh sách (<span id="tabListCount">0</span>)</button>
         </div>
-        <div id="counterLabel">Câu 1 / 1</div>
+
+        <!-- Scrollable Vocab & Chunks Pane (independent scroll, stage stays fixed!) -->
+        <section id="detailsPane" class="details-pane">
+          <div id="vocabWrap">
+            <div class="sec-title">Từ vựng trọng tâm (chạm để nghe chuẩn IPA)</div>
+            <div id="vocabPills" class="vocab-pills"></div>
+          </div>
+
+          <div id="chunksWrap" style="display:none;">
+            <div class="sec-title">Ngắt cụm tự nhiên &amp; nối âm</div>
+            <div id="chunksList" class="chunks-list"></div>
+          </div>
+
+          <div id="noteBox" class="note-box" style="display:none;"></div>
+        </section>
       </div>
 
-      <div class="step-banner">
-        <span id="stepDot" class="step-dot"></span>
-        <span id="stepLabel">Nhấn Phát (hoặc phím Space) để bắt đầu nghe</span>
+      <!-- Playlist (Side column on desktop, Tab 2 on mobile) -->
+      <aside class="playlist-col">
+        <div class="pl-header">
+          <strong>Danh sách câu</strong>
+          <span id="lessonSubtitle" style="color:var(--text-dim);font-size:12px;"></span>
+        </div>
+        <div id="playlist" class="playlist"></div>
+      </aside>
+    </div>
+
+    <!-- Pinned Bottom Player Dock -->
+    <footer class="dock">
+      <button id="prevBtn" class="dock-btn" title="Câu trước">⏮<span class="btn-txt"> Trước</span></button>
+      <button id="repeatBtn" class="dock-btn" title="Nghe lại câu">🔁<span class="btn-txt"> Lặp câu</span></button>
+      <button id="playBtn" class="dock-btn play">▶ Phát</button>
+      <button id="nextBtn" class="dock-btn" title="Câu sau">⏭<span class="btn-txt"> Sau</span></button>
+      <span class="dock-spacer"></span>
+      <span class="kbd-hint"><kbd>Space</kbd> Phát · <kbd>←</kbd><kbd>→</kbd> Câu · <kbd>R</kbd> Lặp · <kbd>P</kbd> PiP</span>
+      <button id="loopModeBtn" class="dock-btn active" title="Đổi chế độ lặp">🔁 Cả bài</button>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box settings-box">
+      <div class="modal-header">
+        <strong>⚙️ Cài đặt luyện nghe</strong>
+        <button id="closeSettingsBtn" class="icon-btn">✕ Đóng</button>
       </div>
-
-      <div id="enSentence" class="en-sentence"></div>
-
-      <div id="viBox" class="vi-box">
-        <div id="viText" class="vi-text"></div>
-        <div id="noteText" class="note-text"></div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <label for="modeSelect">Chế độ phát</label>
+          <select id="modeSelect">
+            <option value="full">Học chi tiết (-30% → -15% → Việt → Từ → Cụm → ×3)</option>
+            <option value="review">Ôn nhanh (Tự nhiên ×2 → Việt → ×2)</option>
+            <option value="listenOnly">Luyện tai thuần (Chỉ tiếng Anh ×3)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="rateSelect">Tốc độ phát tổng</label>
+          <select id="rateSelect">
+            <option value="0.85">0.85x (Chậm hơn)</option>
+            <option value="1" selected>1.0x (Chuẩn)</option>
+            <option value="1.15">1.15x (Nhanh hơn)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label>Hiển thị trên sân khấu chính</label>
+          <div class="toggle-grid">
+            <button id="toggleViBtn" class="icon-btn active">🇻🇳 Hiện nghĩa Việt</button>
+            <button id="toggleIpaBtn" class="icon-btn active">🔤 Hiện IPA trên câu</button>
+          </div>
+        </div>
       </div>
-
-      <div>
-        <div class="vocab-section-title">Từ vựng &amp; cụm cần nhớ (bấm vào từng thẻ để nghe lại phát âm chuẩn)</div>
-        <div id="vocabGrid" class="vocab-grid"></div>
-      </div>
-
-      <div id="chunksWrap" style="display:none;">
-        <div class="vocab-section-title">Ngắt cụm tự nhiên &amp; nối âm kiểu người bản xứ</div>
-        <div id="chunksGrid" class="vocab-grid"></div>
-      </div>
-
-      <div class="controls-bar">
-        <button id="prevBtn" title="Câu trước">⏮<span class="btn-txt"> Câu trước</span></button>
-        <button id="playBtn" class="primary">▶ Phát</button>
-        <button id="repeatBtn" title="Nghe lại câu">🔁<span class="btn-txt"> Nghe lại</span></button>
-        <button id="nextBtn" title="Câu sau">⏭<span class="btn-txt"> Câu sau</span></button>
-        <span class="spacer"></span>
-        <button id="loopModeBtn">Lặp: Cả bài 🔁</button>
-      </div>
-    </section>
-
-    <aside class="card">
-      <div class="meta-row" style="margin-bottom:2px;">
-        <strong style="color:var(--text);">Danh sách câu</strong>
-        <span id="lessonSubtitle"></span>
-      </div>
-      <div id="playlist" class="playlist"></div>
-    </aside>
-  </main>
-
-  <div class="shortcut-hint">
-    Phím tắt: <kbd>Space</kbd> Phát/Dừng · <kbd>←</kbd> <kbd>→</kbd> Chuyển câu · <kbd>R</kbd> Nghe lại câu · <kbd>V</kbd> Ẩn/Hiện nghĩa Việt · <kbd>P</kbd> Mini PiP
+    </div>
   </div>
 
   <!-- Full Script Modal -->
@@ -551,12 +776,14 @@
     <div class="modal-box">
       <div class="modal-header">
         <strong id="scriptModalTitle">Script đầy đủ</strong>
-        <div style="display:flex;gap:8px;">
-          <button id="copyScriptBtn">📋 Copy toàn bộ</button>
-          <button id="closeScriptBtn">✕ Đóng</button>
+        <div style="display:flex;gap:6px;">
+          <button id="copyScriptBtn" class="icon-btn">📋 Copy</button>
+          <button id="closeScriptBtn" class="icon-btn">✕ Đóng</button>
         </div>
       </div>
-      <div id="scriptModalBody" class="modal-body"></div>
+      <div class="modal-body">
+        <div id="scriptModalBody" class="script-pre"></div>
+      </div>
     </div>
   </div>
 
@@ -572,10 +799,15 @@
       audio.preload = "auto";
 
       const els = {
+        workspace: document.getElementById("workspace"),
         lessonSelect: document.getElementById("lessonSelect"),
+        settingsBtn: document.getElementById("settingsBtn"),
+        settingsModal: document.getElementById("settingsModal"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
         modeSelect: document.getElementById("modeSelect"),
         rateSelect: document.getElementById("rateSelect"),
         toggleViBtn: document.getElementById("toggleViBtn"),
+        toggleIpaBtn: document.getElementById("toggleIpaBtn"),
         scriptBtn: document.getElementById("scriptBtn"),
         pipBtn: document.getElementById("pipBtn"),
         speakerLabel: document.getElementById("speakerLabel"),
@@ -584,12 +816,17 @@
         stepDot: document.getElementById("stepDot"),
         stepLabel: document.getElementById("stepLabel"),
         enSentence: document.getElementById("enSentence"),
-        viBox: document.getElementById("viBox"),
-        viText: document.getElementById("viText"),
-        noteText: document.getElementById("noteText"),
+        spotlight: document.getElementById("spotlight"),
+        spotMain: document.getElementById("spotMain"),
+        spotSub: document.getElementById("spotSub"),
+        tabDetailsBtn: document.getElementById("tabDetailsBtn"),
+        tabListBtn: document.getElementById("tabListBtn"),
+        tabListCount: document.getElementById("tabListCount"),
+        vocabWrap: document.getElementById("vocabWrap"),
+        vocabPills: document.getElementById("vocabPills"),
         chunksWrap: document.getElementById("chunksWrap"),
-        chunksGrid: document.getElementById("chunksGrid"),
-        vocabGrid: document.getElementById("vocabGrid"),
+        chunksList: document.getElementById("chunksList"),
+        noteBox: document.getElementById("noteBox"),
         prevBtn: document.getElementById("prevBtn"),
         playBtn: document.getElementById("playBtn"),
         repeatBtn: document.getElementById("repeatBtn"),
@@ -605,9 +842,9 @@
       };
 
       const LOOP_MODES = [
-        { key: "once", label: "Lặp: Hết bài dừng" },
-        { key: "all", label: "Lặp: Cả bài 🔁" },
-        { key: "one", label: "Lặp: 1 câu 🔂" },
+        { key: "once", label: "⏹ Hết bài" },
+        { key: "all", label: "🔁 Cả bài" },
+        { key: "one", label: "🔂 1 câu" },
       ];
 
       let state = {
@@ -618,22 +855,19 @@
         activeChunkIdx: -1,
         activeVocabIdx: -1,
         activeViStep: false,
-        statusText: "Nhấn Phát (hoặc phím Space) để bắt đầu nghe",
+        statusText: "Nhấn Phát để bắt đầu",
         showVi: true,
+        showIpa: true,
         loopIdx: 1,
         runToken: 0,
         pipWin: null,
       };
 
-      function currentLesson() {
-        return lessons[state.lessonIdx];
-      }
-      function currentItem() {
-        return currentLesson().items[state.itemIdx];
-      }
+      function currentLesson() { return lessons[state.lessonIdx]; }
+      function currentItem() { return currentLesson().items[state.itemIdx]; }
 
       function escapeHtml(str) {
-        return str
+        return String(str)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -644,72 +878,36 @@
         return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       }
 
-      function buildHighlightedSentenceHtml(item, interactive) {
-        const text = item.en;
-        const active = state.activeHighlight;
+      // Unified sentence renderer with inline ruby IPA + active vocab/chunk highlight
+      function buildRichSentenceHtml(item, clickable) {
+        let html = escapeHtml(item.en);
+        const active = state.activeHighlight ? state.activeHighlight.toLowerCase() : null;
 
-        if (active) {
-          return escapeHtml(text).replace(
-            new RegExp(`(${escapeRegex(escapeHtml(active))})`, "gi"),
-            '<mark class="hl-word">$1</mark>'
-          );
-        }
-
-        if (!interactive) {
-          return escapeHtml(text);
-        }
-
-        let html = escapeHtml(text);
-        const sortedVocab = item.vocab
+        const sortedVocab = (item.vocab || [])
           .map((v, idx) => ({ v, idx }))
           .sort((a, b) => b.v.phrase.length - a.v.phrase.length);
 
         const tokens = [];
         sortedVocab.forEach(({ v, idx }) => {
-          const re = new RegExp(`\\b(${escapeRegex(escapeHtml(v.phrase))})\\b`, "gi");
-          html = html.replace(re, (m) => {
-            const tok = `__TOK_${tokens.length}__`;
-            tokens.push(`<span class="hl-clickable" data-vidx="${idx}" title="Bấm để nghe phát âm">${m}</span>`);
-            return tok;
-          });
-        });
-        tokens.forEach((markup, i) => {
-          html = html.replace(`__TOK_${i}__`, markup);
-        });
-        return html;
-      }
-
-      function buildPipSentenceHtml(item) {
-        let html = escapeHtml(item.en);
-        const active = state.activeHighlight ? state.activeHighlight.toLowerCase() : null;
-
-        // First attach tiny ruby IPA to vocab words
-        const sortedVocab = (item.vocab || [])
-          .slice()
-          .sort((a, b) => b.phrase.length - a.phrase.length);
-
-        const tokens = [];
-        sortedVocab.forEach((v) => {
           const escapedPhrase = escapeRegex(escapeHtml(v.phrase));
           const re = new RegExp(`\\b(${escapedPhrase})\\b`, "gi");
           html = html.replace(re, (m) => {
-            const tok = `__PIP_TOK_${tokens.length}__`;
-            const isActive = active && v.phrase.toLowerCase() === active;
-            const cls = isActive ? "pip-ruby active" : "pip-ruby";
-            tokens.push(`<ruby class="${cls}">${m}<rt>${escapeHtml(v.ipa)}</rt></ruby>`);
+            const tok = `__RTK_${tokens.length}__`;
+            const isActive = state.activeVocabIdx === idx || (active && state.activeChunkIdx < 0 && v.phrase.toLowerCase() === active);
+            const cls = isActive ? "word-ruby active" : "word-ruby";
+            const dataAttr = clickable ? ` data-vidx="${idx}"` : "";
+            tokens.push(`<ruby class="${cls}"${dataAttr}>${m}<rt>${escapeHtml(v.ipa)}</rt></ruby>`);
             return tok;
           });
         });
 
         tokens.forEach((markup, i) => {
-          html = html.replace(`__PIP_TOK_${i}__`, markup);
+          html = html.replace(`__RTK_${i}__`, markup);
         });
 
-        // If a chunk (not matching a single vocab) is active, wrap that chunk phrase in highlight
-        if (state.activeChunkIdx >= 0 && active) {
+        if (state.activeChunkIdx >= 0) {
           const chunk = (item.chunks || [])[state.activeChunkIdx];
           if (chunk) {
-            // Highlight words of the chunk cleanly even if ruby tags exist inside
             const words = chunk.text.trim().split(/\s+/).map((w) => escapeRegex(escapeHtml(w)));
             const pattern = words.join('(?:<[^>]+>|\\s|[.,!?;:\'"])+');
             try {
@@ -737,8 +935,39 @@
         const playBtn = doc.getElementById("pipPlay");
 
         if (counter) counter.textContent = `${state.itemIdx + 1}/${lesson.items.length}`;
-        if (en) en.innerHTML = buildPipSentenceHtml(item);
+        if (en) en.innerHTML = buildRichSentenceHtml(item, false);
         if (playBtn) playBtn.textContent = state.isPlaying ? "⏸" : "▶";
+      }
+
+      function renderSpotlight(item) {
+        els.spotlight.className = "spotlight";
+        els.spotMain.className = "spot-main";
+
+        // 1. Currently explaining a vocab word
+        if (state.activeVocabIdx >= 0 && item.vocab[state.activeVocabIdx]) {
+          const v = item.vocab[state.activeVocabIdx];
+          els.spotlight.classList.add("mode-vocab");
+          els.spotMain.innerHTML = `<strong style="color:#fef08a;">${escapeHtml(v.phrase)}</strong><span class="spot-ipa">${escapeHtml(v.ipa)}</span> — ${state.showVi ? escapeHtml(v.viShort) : "••••"}`;
+          els.spotSub.textContent = state.showVi ? item.vi : "";
+          els.spotSub.style.display = state.showVi ? "block" : "none";
+          return;
+        }
+
+        // 2. Currently reading a chunk
+        if (state.activeChunkIdx >= 0 && (item.chunks || [])[state.activeChunkIdx]) {
+          const c = item.chunks[state.activeChunkIdx];
+          els.spotlight.classList.add("mode-chunk");
+          els.spotMain.innerHTML = `<strong style="color:#bae6fd;">${escapeHtml(c.text)}</strong> → ${state.showVi ? escapeHtml(c.vi) : "••••"}`;
+          els.spotSub.textContent = c.linking ? `🔗 ${c.linking}` : "";
+          els.spotSub.style.display = c.linking ? "block" : "none";
+          return;
+        }
+
+        // 3. Default / Full Vietnamese meaning
+        if (state.activeViStep) els.spotlight.classList.add("mode-vi");
+        els.spotMain.textContent = item.vi;
+        if (!state.showVi) els.spotMain.classList.add("blurred");
+        els.spotSub.style.display = "none";
       }
 
       function renderCurrentItem() {
@@ -748,54 +977,65 @@
 
         els.speakerLabel.textContent = item.speaker;
         els.timeLabel.textContent = item.time;
-        els.counterLabel.textContent = `Câu ${state.itemIdx + 1} / ${lesson.items.length}`;
+        els.counterLabel.textContent = `${state.itemIdx + 1}/${lesson.items.length}`;
         els.lessonSubtitle.textContent = `${lesson.items.length} câu`;
+        els.tabListCount.textContent = lesson.items.length;
 
-        els.enSentence.innerHTML = buildHighlightedSentenceHtml(item, true);
-        els.enSentence.querySelectorAll(".hl-clickable").forEach((span) => {
-          span.addEventListener("click", () => {
-            playSingleVocab(Number(span.dataset.vidx));
-          });
+        els.enSentence.classList.toggle("hide-ipa", !state.showIpa);
+        els.enSentence.innerHTML = buildRichSentenceHtml(item, true);
+        els.enSentence.querySelectorAll("ruby[data-vidx]").forEach((el) => {
+          el.addEventListener("click", () => playSingleVocab(Number(el.dataset.vidx)));
         });
 
-        els.viText.textContent = item.vi;
-        els.viText.classList.toggle("hidden-vi", !state.showVi);
-        els.viBox.classList.toggle("active-vi", state.activeViStep);
-        els.noteText.textContent = item.note ? `💡 ${item.note}` : "";
-        els.noteText.style.display = item.note && state.showVi ? "block" : "none";
+        renderSpotlight(item);
 
+        // Render compact vocab pills
+        const vocab = item.vocab || [];
+        els.vocabWrap.style.display = vocab.length ? "block" : "none";
+        els.vocabPills.innerHTML = "";
+        vocab.forEach((v, idx) => {
+          const pill = document.createElement("div");
+          pill.className = "vocab-pill" + (state.activeVocabIdx === idx ? " active" : "");
+          pill.innerHTML = `
+            <div class="vp-top">
+              <span class="vp-word">${escapeHtml(v.phrase)}</span>
+              <span class="vp-ipa">${escapeHtml(v.ipa)}</span>
+            </div>
+            <div class="vp-vi">${state.showVi ? escapeHtml(v.viShort) : "••••"}</div>
+          `;
+          pill.addEventListener("click", () => playSingleVocab(idx));
+          els.vocabPills.appendChild(pill);
+          if (state.activeVocabIdx === idx) {
+            pill.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        });
+
+        // Render chunks
         const chunks = item.chunks || [];
         els.chunksWrap.style.display = chunks.length ? "block" : "none";
-        els.chunksGrid.innerHTML = "";
+        els.chunksList.innerHTML = "";
         chunks.forEach((c, idx) => {
-          const div = document.createElement("div");
-          div.className = "vocab-card" + (state.activeChunkIdx === idx ? " active-vocab" : "");
-          div.innerHTML = `
-            <div class="vocab-left" style="flex-direction:column;gap:2px;">
-              <span class="vocab-phrase" style="color:#7dd3fc;">${escapeHtml(c.text)}</span>
-              ${c.linking ? `<span class="vocab-ipa" style="color:var(--muted);font-size:12px;">🔗 ${escapeHtml(c.linking)}</span>` : ""}
+          const row = document.createElement("div");
+          row.className = "chunk-row" + (state.activeChunkIdx === idx ? " active" : "");
+          row.innerHTML = `
+            <div class="ch-top">
+              <span class="ch-en">${escapeHtml(c.text)}</span>
+              <span class="ch-vi">${state.showVi ? escapeHtml(c.vi) : "••••"}</span>
             </div>
-            <div class="vocab-vi">${state.showVi ? escapeHtml(c.vi) : "••••"}</div>
+            ${c.linking ? `<div class="ch-link">🔗 ${escapeHtml(c.linking)}</div>` : ""}
           `;
-          div.addEventListener("click", () => playSingleChunk(idx));
-          els.chunksGrid.appendChild(div);
+          row.addEventListener("click", () => playSingleChunk(idx));
+          els.chunksList.appendChild(row);
+          if (state.activeChunkIdx === idx) {
+            row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
         });
 
-        els.vocabGrid.innerHTML = "";
-        item.vocab.forEach((v, idx) => {
-          const div = document.createElement("div");
-          div.className = "vocab-card" + (state.activeVocabIdx === idx ? " active-vocab" : "");
-          div.innerHTML = `
-            <div class="vocab-left">
-              <span class="vocab-phrase">${escapeHtml(v.phrase)}</span>
-              <span class="vocab-ipa">${escapeHtml(v.ipa)}</span>
-            </div>
-            <div class="vocab-vi">${state.showVi ? escapeHtml(v.viShort) : "••••"}</div>
-          `;
-          div.addEventListener("click", () => playSingleVocab(idx));
-          els.vocabGrid.appendChild(div);
-        });
+        // Note
+        els.noteBox.textContent = item.note ? `💡 ${item.note}` : "";
+        els.noteBox.style.display = item.note && state.showVi ? "block" : "none";
 
+        // Update playlist active highlight
         Array.from(els.playlist.children).forEach((row, idx) => {
           row.classList.toggle("current", idx === state.itemIdx);
           if (idx === state.itemIdx) {
@@ -811,18 +1051,28 @@
         els.playlist.innerHTML = "";
         lesson.items.forEach((item, idx) => {
           const div = document.createElement("div");
-          div.className = "playlist-item" + (idx === state.itemIdx ? " current" : "");
+          div.className = "pl-item" + (idx === state.itemIdx ? " current" : "");
           div.innerHTML = `
-            <div class="pl-top">
+            <div class="pl-meta">
               <span>#${idx + 1} · ${escapeHtml(item.speaker)}</span>
               <span>${escapeHtml(item.time)}</span>
             </div>
             <div class="pl-en">${escapeHtml(item.en)}</div>
             <div class="pl-vi">${state.showVi ? escapeHtml(item.vi) : ""}</div>
           `;
-          div.addEventListener("click", () => jumpToItem(idx, true));
+          div.addEventListener("click", () => {
+            setMobileTab("details");
+            jumpToItem(idx, true);
+          });
           els.playlist.appendChild(div);
         });
+      }
+
+      function setMobileTab(tab) {
+        const isList = tab === "list";
+        els.workspace.classList.toggle("tab-list", isList);
+        els.tabDetailsBtn.classList.toggle("active", !isList);
+        els.tabListBtn.classList.toggle("active", isList);
       }
 
       function setStatus(playing, text) {
@@ -841,7 +1091,7 @@
         state.activeViStep = false;
         audio.pause();
         audio.currentTime = 0;
-        setStatus(false, "Đã tạm dừng — nhấn Phát hoặc Space để tiếp tục");
+        setStatus(false, "Đã tạm dừng");
         renderCurrentItem();
       }
 
@@ -866,6 +1116,36 @@
         });
       }
 
+      async function playSingleVocab(vIdx) {
+        const token = ++state.runToken;
+        state.isPlaying = true;
+        const item = currentItem();
+        const v = (item.vocab || [])[vIdx];
+        if (!v) return;
+
+        state.activeHighlight = v.phrase;
+        state.activeChunkIdx = -1;
+        state.activeVocabIdx = vIdx;
+        state.activeViStep = false;
+        setStatus(true, `Từ vựng: ${v.phrase}`);
+        renderCurrentItem();
+
+        if (!(await playClip(v.enClip, token))) return;
+        if (!(await waitMs(200, token))) return;
+        if (state.showVi) {
+          if (!(await playClip(v.viClip, token))) return;
+          if (!(await waitMs(200, token))) return;
+          if (!(await playClip(v.enClip, token))) return;
+        }
+        if (token === state.runToken) {
+          state.isPlaying = false;
+          state.activeHighlight = null;
+          state.activeVocabIdx = -1;
+          setStatus(false, `Đã xong: ${v.phrase}`);
+          renderCurrentItem();
+        }
+      }
+
       async function playSingleChunk(cIdx) {
         const token = ++state.runToken;
         state.isPlaying = true;
@@ -877,11 +1157,11 @@
         state.activeChunkIdx = cIdx;
         state.activeVocabIdx = -1;
         state.activeViStep = false;
-        setStatus(true, `Cụm ngắt câu: "${c.text}"`);
+        setStatus(true, `Cụm: ${c.text}`);
         renderCurrentItem();
 
         if (!(await playClip(c.enClip, token))) return;
-        if (!(await waitMs(220, token))) return;
+        if (!(await waitMs(200, token))) return;
         if (state.showVi) {
           if (!(await playClip(c.viClip, token))) return;
           if (!(await waitMs(200, token))) return;
@@ -891,37 +1171,7 @@
           state.isPlaying = false;
           state.activeHighlight = null;
           state.activeChunkIdx = -1;
-          setStatus(false, `Đã xong cụm "${c.text}"`);
-          renderCurrentItem();
-        }
-      }
-
-      async function playSingleVocab(vIdx) {
-        const token = ++state.runToken;
-        state.isPlaying = true;
-        const item = currentItem();
-        const v = item.vocab[vIdx];
-        if (!v) return;
-
-        state.activeHighlight = v.phrase;
-        state.activeChunkIdx = -1;
-        state.activeVocabIdx = vIdx;
-        state.activeViStep = false;
-        setStatus(true, `Đang giải thích: "${v.phrase}" (${v.ipa})`);
-        renderCurrentItem();
-
-        if (!(await playClip(v.enClip, token))) return;
-        if (!(await waitMs(220, token))) return;
-        if (state.showVi) {
-          if (!(await playClip(v.viClip, token))) return;
-          if (!(await waitMs(200, token))) return;
-          if (!(await playClip(v.enClip, token))) return;
-        }
-        if (token === state.runToken) {
-          state.isPlaying = false;
-          state.activeHighlight = null;
-          state.activeVocabIdx = -1;
-          setStatus(false, `Đã xong từ "${v.phrase}"`);
+          setStatus(false, `Đã xong cụm`);
           renderCurrentItem();
         }
       }
@@ -929,85 +1179,43 @@
       function buildSteps(item, mode) {
         const steps = [];
         if (mode === "listenOnly") {
-          steps.push({ type: "norm", label: "Nghe tự nhiên (lần 1)", src: item.clips.norm, pause: 650 });
-          steps.push({ type: "norm", label: "Nghe tự nhiên (lần 2)", src: item.clips.norm, pause: 650 });
-          steps.push({ type: "norm", label: "Nghe tự nhiên (lần 3)", src: item.clips.norm, pause: 950 });
+          steps.push({ type: "norm", label: "Tự nhiên (1/3)", src: item.clips.norm, pause: 650 });
+          steps.push({ type: "norm", label: "Tự nhiên (2/3)", src: item.clips.norm, pause: 650 });
+          steps.push({ type: "norm", label: "Tự nhiên (3/3)", src: item.clips.norm, pause: 950 });
           return steps;
         }
         if (mode === "review") {
-          steps.push({ type: "norm", label: "Nghe tự nhiên (1/2)", src: item.clips.norm, pause: 450 });
-          steps.push({ type: "norm", label: "Nghe tự nhiên (2/2)", src: item.clips.norm, pause: 450 });
+          steps.push({ type: "norm", label: "Tự nhiên (1/2)", src: item.clips.norm, pause: 450 });
+          steps.push({ type: "norm", label: "Tự nhiên (2/2)", src: item.clips.norm, pause: 450 });
           steps.push({ type: "vi",   label: "Nghĩa tiếng Việt", src: item.clips.vi, pause: 450 });
-          steps.push({ type: "norm", label: "Nghe lại để nhớ (1/2)", src: item.clips.norm, pause: 600 });
-          steps.push({ type: "norm", label: "Nghe lại để nhớ (2/2)", src: item.clips.norm, pause: 950 });
+          steps.push({ type: "norm", label: "Nhắc lại (1/2)", src: item.clips.norm, pause: 600 });
+          steps.push({ type: "norm", label: "Nhắc lại (2/2)", src: item.clips.norm, pause: 950 });
           return steps;
         }
-        // full mode: slow30 -> slow15 -> vi -> vocab (EN -> VI -> EN) -> chunks (EN -> VI -> EN) -> slow30 -> slow15 -> norm x3
+
         const slow30 = item.clips.slow30 || item.clips.slow;
         const slow15 = item.clips.slow;
-        steps.push({ type: "slow", label: "Bước 1 · Nghe siêu chậm (-30%)", src: slow30, pause: 450 });
-        steps.push({ type: "slow", label: "Bước 1 · Nghe chậm vừa (-15%)", src: slow15, pause: 450 });
-        steps.push({ type: "vi",   label: "Bước 2 · Nghĩa cả câu", src: item.clips.vi, pause: 450 });
+        steps.push({ type: "slow", label: "Nghe siêu chậm (-30%)", src: slow30, pause: 450 });
+        steps.push({ type: "slow", label: "Nghe chậm vừa (-15%)", src: slow15, pause: 450 });
+        steps.push({ type: "vi",   label: "Nghĩa cả câu", src: item.clips.vi, pause: 450 });
 
-        item.vocab.forEach((v, idx) => {
-          steps.push({
-            type: "vocab_en",
-            vocabIdx: idx,
-            phrase: v.phrase,
-            label: `Bước 3 · Từ vựng: "${v.phrase}" ${v.ipa}`,
-            src: v.enClip,
-            pause: 200,
-          });
-          steps.push({
-            type: "vocab_vi",
-            vocabIdx: idx,
-            phrase: v.phrase,
-            label: `Bước 3 · "${v.phrase}" — ${v.viShort}`,
-            src: v.viClip,
-            pause: 200,
-          });
-          steps.push({
-            type: "vocab_en",
-            vocabIdx: idx,
-            phrase: v.phrase,
-            label: `Bước 3 · Nhắc lại từ: "${v.phrase}"`,
-            src: v.enClip,
-            pause: 350,
-          });
+        (item.vocab || []).forEach((v, idx) => {
+          steps.push({ type: "vocab_en", vocabIdx: idx, phrase: v.phrase, label: `Từ: ${v.phrase}`, src: v.enClip, pause: 200 });
+          steps.push({ type: "vocab_vi", vocabIdx: idx, phrase: v.phrase, label: `Nghĩa: ${v.phrase}`, src: v.viClip, pause: 200 });
+          steps.push({ type: "vocab_en", vocabIdx: idx, phrase: v.phrase, label: `Nhắc lại: ${v.phrase}`, src: v.enClip, pause: 350 });
         });
 
         (item.chunks || []).forEach((c, idx) => {
-          steps.push({
-            type: "chunk_en",
-            chunkIdx: idx,
-            phrase: c.text,
-            label: `Bước 4 · Ngắt cụm: "${c.text}"`,
-            src: c.enClip,
-            pause: 180,
-          });
-          steps.push({
-            type: "chunk_vi",
-            chunkIdx: idx,
-            phrase: c.text,
-            label: `Bước 4 · "${c.text}" — ${c.vi}`,
-            src: c.viClip,
-            pause: 180,
-          });
-          steps.push({
-            type: "chunk_en",
-            chunkIdx: idx,
-            phrase: c.text,
-            label: `Bước 4 · Nhắc lại cụm: "${c.text}"`,
-            src: c.enClip,
-            pause: 320,
-          });
+          steps.push({ type: "chunk_en", chunkIdx: idx, phrase: c.text, label: `Cụm ${idx + 1}/${item.chunks.length}`, src: c.enClip, pause: 180 });
+          steps.push({ type: "chunk_vi", chunkIdx: idx, phrase: c.text, label: `Nghĩa cụm ${idx + 1}/${item.chunks.length}`, src: c.viClip, pause: 180 });
+          steps.push({ type: "chunk_en", chunkIdx: idx, phrase: c.text, label: `Nhắc lại cụm`, src: c.enClip, pause: 320 });
         });
 
-        steps.push({ type: "slow", label: "Bước 5 · Nghe lại siêu chậm (-30%)", src: slow30, pause: 500 });
-        steps.push({ type: "slow", label: "Bước 5 · Nghe lại chậm vừa (-15%)", src: slow15, pause: 550 });
-        steps.push({ type: "norm", label: "Bước 5 · Nghe tự nhiên (1/3)", src: item.clips.norm, pause: 600 });
-        steps.push({ type: "norm", label: "Bước 5 · Nghe tự nhiên (2/3 — nhẩm theo)", src: item.clips.norm, pause: 700 });
-        steps.push({ type: "norm", label: "Bước 5 · Nghe tự nhiên (3/3 — thuộc câu)", src: item.clips.norm, pause: 1050 });
+        steps.push({ type: "slow", label: "Đọc lại (-30%)", src: slow30, pause: 500 });
+        steps.push({ type: "slow", label: "Đọc lại (-15%)", src: slow15, pause: 550 });
+        steps.push({ type: "norm", label: "Tự nhiên (1/3)", src: item.clips.norm, pause: 600 });
+        steps.push({ type: "norm", label: "Tự nhiên (2/3)", src: item.clips.norm, pause: 700 });
+        steps.push({ type: "norm", label: "Tự nhiên (3/3)", src: item.clips.norm, pause: 1050 });
         return steps;
       }
 
@@ -1048,7 +1256,7 @@
             renderCurrentItem();
           } else {
             state.isPlaying = false;
-            setStatus(false, "Đã hoàn thành hết bài! Bấm Phát để nghe lại.");
+            setStatus(false, "Hoàn thành bài!");
             renderCurrentItem();
             return;
           }
@@ -1059,6 +1267,7 @@
         const lesson = currentLesson();
         state.itemIdx = Math.max(0, Math.min(lesson.items.length - 1, idx));
         state.activeHighlight = null;
+        state.activeChunkIdx = -1;
         state.activeVocabIdx = -1;
         state.activeViStep = false;
         renderCurrentItem();
@@ -1072,27 +1281,19 @@
           state.pipWin = null;
           return;
         }
-
         let pipWin = null;
         if ("documentPictureInPicture" in window) {
           try {
-            pipWin = await window.documentPictureInPicture.requestWindow({
-              width: 340,
-              height: 105,
-            });
-          } catch (err) {
-            pipWin = null;
-          }
+            pipWin = await window.documentPictureInPicture.requestWindow({ width: 340, height: 105 });
+          } catch { pipWin = null; }
         }
-
         if (!pipWin) {
           pipWin = window.open("", "ZootopiaMiniPip", "width=340,height=105,resizable=yes");
           if (!pipWin) {
-            alert("Trình duyệt đang chặn cửa sổ bật lên. Để dùng Mini PiP luôn nổi trên cùng, hãy chạy file start_player.bat rồi mở qua http://127.0.0.1:8765/player.html nhé!");
+            alert("Để dùng Mini PiP luôn nổi trên cùng, hãy mở qua start_player.bat (http://127.0.0.1:8765/player.html) nhé!");
             return;
           }
         }
-
         state.pipWin = pipWin;
         pipWin.document.open();
         pipWin.document.write(`<!DOCTYPE html>
@@ -1105,7 +1306,7 @@
     body {
       margin: 0;
       padding: 8px 11px;
-      background: #0f172a;
+      background: #0b1120;
       color: #f1f5f9;
       font-family: "Segoe UI", system-ui, sans-serif;
       display: flex;
@@ -1117,69 +1318,16 @@
       cursor: pointer;
       user-select: none;
     }
-    .pip-en {
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.95;
-      overflow-y: auto;
-      max-height: 100%;
-    }
-    ruby.pip-ruby {
-      ruby-position: over;
-      border-radius: 4px;
-      padding: 0 2px;
-      transition: all 0.15s ease;
-    }
-    ruby.pip-ruby rt {
-      font-size: 9px;
-      font-weight: 400;
-      font-family: Consolas, "Segoe UI", monospace;
-      color: #64748b;
-      letter-spacing: 0;
-    }
-    ruby.pip-ruby.active {
-      background: rgba(251, 191, 36, 0.26);
-      color: #fde68a;
-      border-bottom: 2px solid #fbbf24;
-      padding: 1px 4px;
-    }
-    ruby.pip-ruby.active rt {
-      color: #38bdf8;
-      font-weight: 700;
-    }
-    mark.hl-chunk {
-      background: rgba(56, 189, 248, 0.2);
-      color: #e0f2fe;
-      border-bottom: 2px solid #38bdf8;
-      border-radius: 4px;
-      padding: 1px 4px;
-    }
-    .bar {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      padding-top: 4px;
-      border-top: 1px solid #1e293b;
-      cursor: default;
-    }
-    body.show-bar .bar {
-      display: flex;
-    }
-    .counter {
-      font-size: 10px;
-      color: #64748b;
-      margin-left: auto;
-    }
-    button {
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 10px;
-      line-height: 1.4;
-      cursor: pointer;
-    }
+    .pip-en { font-size: 15px; font-weight: 600; line-height: 1.95; overflow-y: auto; max-height: 100%; }
+    ruby.word-ruby { ruby-position: over; border-radius: 4px; padding: 0 2px; }
+    ruby.word-ruby rt { font-size: 9px; font-weight: 400; font-family: Consolas, monospace; color: #64748b; }
+    ruby.word-ruby.active { background: rgba(251, 191, 36, 0.26); color: #fde68a; border-bottom: 2px solid #fbbf24; padding: 1px 4px; }
+    ruby.word-ruby.active rt { color: #38bdf8; font-weight: 700; }
+    mark.hl-chunk { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; border-bottom: 2px solid #38bdf8; border-radius: 4px; padding: 1px 4px; }
+    .bar { display: none; align-items: center; gap: 4px; padding-top: 4px; border-top: 1px solid #1e293b; cursor: default; }
+    body.show-bar .bar { display: flex; }
+    .counter { font-size: 10px; color: #64748b; margin-left: auto; }
+    button { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 4px; padding: 1px 6px; font-size: 10px; line-height: 1.4; cursor: pointer; }
     button:hover { border-color: #38bdf8; color: #fff; }
     button.play { background: #38bdf8; color: #082f49; border-color: #38bdf8; font-weight: 700; }
   </style>
@@ -1187,10 +1335,10 @@
 <body>
   <div id="pipEn" class="pip-en" title="Click để hiện/ẩn thanh nút"></div>
   <div class="bar" id="pipBar">
-    <button id="pipPrev" title="Câu trước">⏮</button>
-    <button id="pipPlay" class="play" title="Phát / Dừng">▶</button>
-    <button id="pipRep" title="Nghe lại câu">🔁</button>
-    <button id="pipNext" title="Câu sau">⏭</button>
+    <button id="pipPrev">⏮</button>
+    <button id="pipPlay" class="play">▶</button>
+    <button id="pipRep">🔁</button>
+    <button id="pipNext">⏭</button>
     <span id="pipCounter" class="counter"></span>
   </div>
 </body>
@@ -1209,43 +1357,35 @@
           if (state.isPlaying) stopPlayback();
           else playSequenceFromCurrent();
         };
-        pipWin.addEventListener("pagehide", () => {
-          state.pipWin = null;
-        });
-
+        pipWin.addEventListener("pagehide", () => { state.pipWin = null; });
         renderPipWindow();
       }
 
       function buildFullScriptText(lesson) {
-        const lines = [];
-        lines.push(`${lesson.title} (Mức ${lesson.level})`);
-        lines.push("=".repeat(55));
-        lines.push("");
+        const lines = [`${lesson.title} (Mức ${lesson.level})`, "=".repeat(50), ""];
         lesson.items.forEach((item, idx) => {
           lines.push(`${idx + 1}. [${item.time}] ${item.speaker}`);
           lines.push(`   EN: ${item.en}`);
           lines.push(`   VI: ${item.vi}`);
           if (item.note) lines.push(`   Ghi chú: ${item.note}`);
-          if (item.chunks && item.chunks.length) {
-            lines.push(`   Ngắt cụm & nối âm:`);
-            item.chunks.forEach((c) => {
-              lines.push(`     • {${c.text}} -> ${c.vi}${c.linking ? " (" + c.linking + ")" : ""}`);
-            });
-          }
           if (item.vocab && item.vocab.length) {
             lines.push(`   Từ vựng:`);
-            item.vocab.forEach((v) => {
-              lines.push(`     - ${v.phrase} ${v.ipa}: ${v.viShort}`);
-            });
+            item.vocab.forEach((v) => lines.push(`     - ${v.phrase} ${v.ipa}: ${v.viShort}`));
+          }
+          if (item.chunks && item.chunks.length) {
+            lines.push(`   Ngắt cụm & nối âm:`);
+            item.chunks.forEach((c) => lines.push(`     • {${c.text}} -> ${c.vi}${c.linking ? " (" + c.linking + ")" : ""}`));
           }
           lines.push("");
         });
         return lines.join("\n");
       }
 
-      function updateViUI() {
-        els.toggleViBtn.textContent = state.showVi ? "Đang hiện nghĩa Việt" : "Đang ẩn nghĩa Việt";
-        els.toggleViBtn.classList.toggle("active-toggle", state.showVi);
+      function updateTogglesUI() {
+        els.toggleViBtn.textContent = state.showVi ? "🇻🇳 Hiện nghĩa Việt" : "🇻🇳 Đang ẩn nghĩa";
+        els.toggleViBtn.classList.toggle("active", state.showVi);
+        els.toggleIpaBtn.textContent = state.showIpa ? "🔤 Hiện IPA trên câu" : "🔤 Đang ẩn IPA";
+        els.toggleIpaBtn.classList.toggle("active", state.showIpa);
         renderCurrentItem();
         renderPlaylist();
       }
@@ -1253,7 +1393,7 @@
       function updateLoopUI() {
         const m = LOOP_MODES[state.loopIdx];
         els.loopModeBtn.textContent = m.label;
-        els.loopModeBtn.classList.toggle("active-toggle", m.key !== "once");
+        els.loopModeBtn.classList.toggle("active", m.key !== "once");
       }
 
       function init() {
@@ -1280,7 +1420,6 @@
           if (state.isPlaying) stopPlayback();
           else playSequenceFromCurrent();
         });
-
         els.repeatBtn.addEventListener("click", () => playSequenceFromCurrent());
         els.prevBtn.addEventListener("click", () => jumpToItem(state.itemIdx - 1, state.isPlaying));
         els.nextBtn.addEventListener("click", () => jumpToItem(state.itemIdx + 1, state.isPlaying));
@@ -1290,21 +1429,24 @@
           updateLoopUI();
         });
 
-        els.toggleViBtn.addEventListener("click", () => {
-          state.showVi = !state.showVi;
-          updateViUI();
+        els.tabDetailsBtn.addEventListener("click", () => setMobileTab("details"));
+        els.tabListBtn.addEventListener("click", () => setMobileTab("list"));
+
+        els.settingsBtn.addEventListener("click", () => els.settingsModal.classList.add("open"));
+        els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("open"));
+        els.settingsModal.addEventListener("click", (e) => {
+          if (e.target === els.settingsModal) els.settingsModal.classList.remove("open");
         });
-        els.viText.addEventListener("click", () => {
-          if (!state.showVi) {
-            state.showVi = true;
-            updateViUI();
-          }
+
+        els.toggleViBtn.addEventListener("click", () => { state.showVi = !state.showVi; updateTogglesUI(); });
+        els.toggleIpaBtn.addEventListener("click", () => { state.showIpa = !state.showIpa; updateTogglesUI(); });
+        els.spotMain.addEventListener("click", () => {
+          if (!state.showVi) { state.showVi = true; updateTogglesUI(); }
         });
 
         els.rateSelect.addEventListener("change", () => {
           audio.playbackRate = Number(els.rateSelect.value) || 1;
         });
-
         els.modeSelect.addEventListener("change", () => {
           if (state.isPlaying) playSequenceFromCurrent();
         });
@@ -1313,50 +1455,33 @@
 
         els.scriptBtn.addEventListener("click", () => {
           const lesson = currentLesson();
-          els.scriptModalTitle.textContent = `Script đầy đủ — ${lesson.title}`;
+          els.scriptModalTitle.textContent = `Script — ${lesson.title}`;
           els.scriptModalBody.textContent = buildFullScriptText(lesson);
           els.scriptModal.classList.add("open");
         });
-        els.closeScriptBtn.addEventListener("click", () => {
-          els.scriptModal.classList.remove("open");
-        });
+        els.closeScriptBtn.addEventListener("click", () => els.scriptModal.classList.remove("open"));
         els.scriptModal.addEventListener("click", (e) => {
           if (e.target === els.scriptModal) els.scriptModal.classList.remove("open");
         });
         els.copyScriptBtn.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(els.scriptModalBody.textContent);
-            els.copyScriptBtn.textContent = "✓ Đã copy!";
-            setTimeout(() => (els.copyScriptBtn.textContent = "📋 Copy toàn bộ"), 1500);
+            els.copyScriptBtn.textContent = "✓ Đã copy";
+            setTimeout(() => (els.copyScriptBtn.textContent = "📋 Copy"), 1400);
           } catch {}
         });
 
         document.addEventListener("keydown", (e) => {
           if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-          if (e.code === "Space") {
-            e.preventDefault();
-            if (state.isPlaying) stopPlayback();
-            else playSequenceFromCurrent();
-          } else if (e.code === "ArrowLeft") {
-            e.preventDefault();
-            jumpToItem(state.itemIdx - 1, state.isPlaying);
-          } else if (e.code === "ArrowRight") {
-            e.preventDefault();
-            jumpToItem(state.itemIdx + 1, state.isPlaying);
-          } else if (e.key.toLowerCase() === "r") {
-            e.preventDefault();
-            playSequenceFromCurrent();
-          } else if (e.key.toLowerCase() === "v") {
-            e.preventDefault();
-            state.showVi = !state.showVi;
-            updateViUI();
-          } else if (e.key.toLowerCase() === "p") {
-            e.preventDefault();
-            openMiniPip();
-          }
+          if (e.code === "Space") { e.preventDefault(); state.isPlaying ? stopPlayback() : playSequenceFromCurrent(); }
+          else if (e.code === "ArrowLeft") { e.preventDefault(); jumpToItem(state.itemIdx - 1, state.isPlaying); }
+          else if (e.code === "ArrowRight") { e.preventDefault(); jumpToItem(state.itemIdx + 1, state.isPlaying); }
+          else if (e.key.toLowerCase() === "r") { e.preventDefault(); playSequenceFromCurrent(); }
+          else if (e.key.toLowerCase() === "v") { e.preventDefault(); state.showVi = !state.showVi; updateTogglesUI(); }
+          else if (e.key.toLowerCase() === "p") { e.preventDefault(); openMiniPip(); }
         });
 
-        updateViUI();
+        updateTogglesUI();
         updateLoopUI();
       }
 
