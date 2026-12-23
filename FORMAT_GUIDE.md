@@ -78,3 +78,8 @@ Mỗi khi hoàn thành một phần, xuất đủ **4 thành phần**:
   - Highlight vàng khi đang giải thích từ lẻ, highlight xanh dương khi đang đọc cụm ngắt câu.
   - **Mặc định ẩn thanh nút** — click vào khung PiP để hiện/ẩn thanh điều khiển mini (`⏮ ▶/⏸ 🔁 ⏭` + số câu).
 - Phím tắt trên trình phát chính: `Space` (Phát/Dừng), `←`/`→` (Chuyển câu), `R` (Nghe lại câu), `V` (Ẩn/Hiện nghĩa Việt), `P` (Mở/Đóng Mini PiP).
+
+---
+
+## 7. Quy tắc Git
+- **KHÔNG BAO GIỜ tự ý `git push`** lên remote. Chỉ tạo/sửa file và `git commit` ở local để người dùng tự kiểm tra rồi tự push.
