@@ -1049,6 +1049,205 @@
         });
 
         renderPipWindow();
+        updateMediaSession();
+      }
+
+      // --- Lock Screen / Media Session API (iPhone Safari + AirPods + Control Center) ---
+      const lockCanvas = document.createElement("canvas");
+      lockCanvas.width = 512;
+      lockCanvas.height = 512;
+      const lockCtx = lockCanvas.getContext("2d");
+      let lastMediaKey = "";
+
+      function wrapCanvasLines(ctx, text, maxWidth) {
+        const words = String(text || "").split(/\s+/);
+        const lines = [];
+        let line = "";
+        for (const w of words) {
+          const test = line ? line + " " + w : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderLockScreenArtwork(item, lesson) {
+        if (!lockCtx) return "";
+        const ctx = lockCtx;
+        const W = 512, H = 512;
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#0b1120");
+        grad.addColorStop(1, "#16223a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle outer border
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(14, 14, W - 28, H - 28);
+
+        // Header
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(`🦊 ${item.speaker.toUpperCase()}`, 34, 56);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "right";
+        ctx.fillText(`${state.itemIdx + 1} / ${lesson.items.length}`, W - 34, 56);
+        ctx.textAlign = "left";
+
+        // Active status pill
+        ctx.fillStyle = "#34d399";
+        ctx.font = "600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(state.statusText || "", 34, 86);
+
+        // English sentence (word-wrapped with active phrase highlight)
+        const enLen = item.en.length;
+        const fontSize = enLen > 120 ? 22 : enLen > 75 ? 25 : 30;
+        const lineH = fontSize + 10;
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+        const enLines = wrapCanvasLines(ctx, item.en, W - 68).slice(0, 6);
+
+        const activeLower = state.activeHighlight ? state.activeHighlight.toLowerCase() : "";
+        const isChunk = state.activeChunkIdx >= 0;
+        let y = 136;
+
+        for (const line of enLines) {
+          if (activeLower && line.toLowerCase().includes(activeLower)) {
+            const idx = line.toLowerCase().indexOf(activeLower);
+            const before = line.slice(0, idx);
+            const match  = line.slice(idx, idx + state.activeHighlight.length);
+            const after  = line.slice(idx + state.activeHighlight.length);
+
+            let x = 34;
+            if (before) {
+              ctx.fillStyle = "#f1f5f9";
+              ctx.fillText(before, x, y);
+              x += ctx.measureText(before).width;
+            }
+            const mw = ctx.measureText(match).width;
+            ctx.fillStyle = isChunk ? "rgba(56, 189, 248, 0.28)" : "rgba(251, 191, 36, 0.28)";
+            ctx.fillRect(x - 4, y - fontSize + 4, mw + 8, fontSize + 6);
+            ctx.fillStyle = isChunk ? "#bae6fd" : "#fef08a";
+            ctx.fillText(match, x, y);
+            x += mw;
+            if (after) {
+              ctx.fillStyle = "#f1f5f9";
+              ctx.fillText(after, x, y);
+            }
+          } else {
+            ctx.fillStyle = "#f1f5f9";
+            ctx.fillText(line, 34, y);
+          }
+          y += lineH;
+        }
+
+        // Bottom Spotlight Card (Active Vocab / Chunk / Vietnamese)
+        const boxY = 344;
+        const boxH = 134;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(28, boxY, W - 56, boxH);
+        ctx.strokeStyle = state.activeVocabIdx >= 0
+          ? "#fbbf24"
+          : state.activeChunkIdx >= 0
+            ? "#38bdf8"
+            : "rgba(148, 163, 184, 0.3)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(28, boxY, W - 56, boxH);
+
+        if (state.activeVocabIdx >= 0 && item.vocab[state.activeVocabIdx]) {
+          const v = item.vocab[state.activeVocabIdx];
+          ctx.fillStyle = "#fef08a";
+          ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.fillText(v.phrase, 44, boxY + 38);
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.font = "500 19px Consolas, monospace";
+          ctx.fillText(v.ipa, 44, boxY + 70);
+
+          if (state.showVi) {
+            ctx.fillStyle = "#e2e8f0";
+            ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+            ctx.fillText("→ " + v.viShort, 44, boxY + 106);
+          }
+        } else if (state.activeChunkIdx >= 0 && (item.chunks || [])[state.activeChunkIdx]) {
+          const c = item.chunks[state.activeChunkIdx];
+          ctx.fillStyle = "#bae6fd";
+          ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          const cLines = wrapCanvasLines(ctx, c.text, W - 88).slice(0, 2);
+          cLines.forEach((l, i) => ctx.fillText(l, 44, boxY + 36 + i * 28));
+
+          if (state.showVi) {
+            ctx.fillStyle = "#e2e8f0";
+            ctx.font = "500 19px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+            ctx.fillText("→ " + c.vi, 44, boxY + 102);
+          }
+        } else if (state.showVi) {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          const viLines = wrapCanvasLines(ctx, item.vi, W - 88).slice(0, 4);
+          viLines.forEach((l, i) => ctx.fillText(l, 44, boxY + 34 + i * 26));
+        }
+
+        try {
+          return lockCanvas.toDataURL("image/png");
+        } catch {
+          return "";
+        }
+      }
+
+      function updateMediaSession() {
+        if (!("mediaSession" in navigator)) return;
+        const lesson = currentLesson();
+        const item = currentItem();
+        if (!item) return;
+
+        navigator.mediaSession.playbackState = state.isPlaying ? "playing" : "paused";
+
+        const key = `${state.lessonIdx}|${state.itemIdx}|${state.activeVocabIdx}|${state.activeChunkIdx}|${state.showVi}|${state.statusText}`;
+        if (key === lastMediaKey) return;
+        lastMediaKey = key;
+
+        let title = item.en;
+        let artist = state.showVi ? item.vi : `${item.speaker} · ${item.time}`;
+
+        if (state.activeVocabIdx >= 0 && item.vocab[state.activeVocabIdx]) {
+          const v = item.vocab[state.activeVocabIdx];
+          title = `${v.phrase}  ${v.ipa}`;
+          artist = state.showVi ? `${v.viShort} — ${item.en}` : item.en;
+        } else if (state.activeChunkIdx >= 0 && (item.chunks || [])[state.activeChunkIdx]) {
+          const c = item.chunks[state.activeChunkIdx];
+          title = c.text;
+          artist = state.showVi ? c.vi : item.en;
+        }
+
+        const artUrl = renderLockScreenArtwork(item, lesson);
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title,
+            artist,
+            album: `Zootopia (${state.itemIdx + 1}/${lesson.items.length}) · ${item.speaker}`,
+            artwork: artUrl ? [{ src: artUrl, sizes: "512x512", type: "image/png" }] : [],
+          });
+        } catch {}
+      }
+
+      function setupMediaSessionHandlers() {
+        if (!("mediaSession" in navigator)) return;
+        const safeSet = (action, fn) => {
+          try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+        };
+        safeSet("play", () => playSequenceFromCurrent());
+        safeSet("pause", () => stopPlayback());
+        safeSet("previoustrack", () => jumpToItem(state.itemIdx - 1, true));
+        safeSet("nexttrack", () => jumpToItem(state.itemIdx + 1, true));
       }
 
       function renderPlaylist() {
@@ -1490,6 +1689,7 @@
 
         updateTogglesUI();
         updateLoopUI();
+        setupMediaSessionHandlers();
       }
 
       init();
