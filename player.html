@@ -748,7 +748,7 @@
           <label for="modeSelect">Chế độ phát</label>
           <select id="modeSelect">
             <option value="full">Học chi tiết (-30% → -15% → Việt → Từ → Cụm → ×3)</option>
-            <option value="review">Ôn nhanh (Tự nhiên ×2 → Việt → ×2)</option>
+            <option value="review">Ôn nhanh (-30% → -15% → Việt → ×2)</option>
             <option value="listenOnly">Luyện tai thuần (Chỉ tiếng Anh ×3)</option>
           </select>
         </div>
@@ -1190,11 +1190,13 @@
           return steps;
         }
         if (mode === "review") {
-          steps.push({ type: "norm", label: "Tự nhiên (1/2)", src: item.clips.norm, pause: 450 });
-          steps.push({ type: "norm", label: "Tự nhiên (2/2)", src: item.clips.norm, pause: 450 });
+          const slow30 = item.clips.slow30 || item.clips.slow;
+          const slow15 = item.clips.slow;
+          steps.push({ type: "slow", label: "Nghe siêu chậm (-30%)", src: slow30, pause: 450 });
+          steps.push({ type: "slow", label: "Nghe chậm vừa (-15%)", src: slow15, pause: 450 });
           steps.push({ type: "vi",   label: "Nghĩa tiếng Việt", src: item.clips.vi, pause: 450 });
-          steps.push({ type: "norm", label: "Nhắc lại (1/2)", src: item.clips.norm, pause: 600 });
-          steps.push({ type: "norm", label: "Nhắc lại (2/2)", src: item.clips.norm, pause: 950 });
+          steps.push({ type: "norm", label: "Tự nhiên (1/2)", src: item.clips.norm, pause: 600 });
+          steps.push({ type: "norm", label: "Tự nhiên (2/2)", src: item.clips.norm, pause: 950 });
           return steps;
         }
 

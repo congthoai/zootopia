@@ -57,7 +57,7 @@ Tài liệu này lưu lại toàn bộ quy chuẩn đã thống nhất để áp
    - `slow30` (-30%) → `slow15` (-15%) → `norm` (+0%) **×3 lần**
 
 **Các chế độ phụ trên `player.html`:**
-- **Ôn nhanh:** `norm ×2 → Việt → norm ×2`
+- **Ôn nhanh:** `-30% → -15% → Việt → norm ×2`
 - **Luyện tai thuần:** `norm ×3` (ẩn nghĩa Việt nếu muốn)
 
 ---
@@ -68,7 +68,7 @@ Mỗi khi hoàn thành một phần, xuất đủ **4 thành phần**:
 2. **Dữ liệu trình phát:** `lessons/part_XX.js` (nạp vào `player.html` qua thẻ `<script>`)
 3. **Script đầy đủ:** `lessons/part_XX_script.md` (song ngữ + ghi chú + từ vựng IPA + ngắt cụm & nối âm)
 4. **Audio gộp cho điện thoại:** `audio/part_XX_full.mp3` (ghép đúng trình tự 5 bước ở mục 4 để nghe khi đi đường)
-5. **Audio ôn nhanh cho điện thoại:** `audio/part_XX_review.mp3` (ghép gọn: `norm ×2 → Việt → norm ×2`, dung lượng nhẹ ~3–6 MB để ôn lại nhanh)
+5. **Audio ôn nhanh cho điện thoại:** `audio/part_XX_review.mp3` (ghép gọn: `-30% → -15% → Việt → norm ×2`, dung lượng nhẹ ~3–8 MB để ôn lại nhanh)
 
 ---
 
